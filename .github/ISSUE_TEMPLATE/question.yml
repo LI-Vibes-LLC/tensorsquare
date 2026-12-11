@@ -1,0 +1,19 @@
+name: Question
+description: Ask how to do something with TensorSquare.
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: The guides in docs/guides answer many questions; the quick reference is the fastest place to look.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What you're trying to do and where you got stuck.
+    validations:
+      required: true
+  - type: input
+    id: install
+    attributes:
+      label: How you run it (if it matters)
+      placeholder: systemd, container, Railway, Fly, from a clone
