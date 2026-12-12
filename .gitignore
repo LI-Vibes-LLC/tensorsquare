@@ -1,0 +1,22 @@
+node_modules/
+dist/
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+*.local.env
+.claude/
+
+# Written by deploy/container/build.sh into a build folder, never into a checkout: one here fails the preflight
+/RELEASE
+/DRILL
+
+# Review artifacts written beside the candidate for QC (never part of it)
+# A local walk-through or demo: generated keys and data, never committed (QC-a1-6).
+/.local/
+# A local run's data folder belongs outside the checkout (README, Develop). One made here anyway, or its keys folder,
+# is never committed.
+/.tensorsquare-dev/
+/…/
+secrets/

@@ -1,0 +1,3304 @@
+/* TensorSquare additions to TensorBank's design system. Same tokens, same density; new use of colour:
+   Road = the info tone, Guest = the warn outline, Held = the warn soft fill. Violet still means AI. */
+
+/* A module's mark (packages/shell marks.tsx): the brand colour, softly lit. The top bar's switch is in nav.css. */
+.module-mark {
+  flex: none;
+  fill: var(--brand);
+  filter: drop-shadow(0 0 6px var(--brand-glow));
+}
+/* TensorHall's mark is flat wherever it is drawn small (its kit: no glow or texture in navigation or a favicon). */
+.module-mark.hall-mark {
+  filter: none;
+}
+
+/* Presence in the rail footer: Stealth / Unlisted / Discoverable, and under it what that is ("who can find
+   you"), so the chip is named for what it changes. */
+.presence-pill {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--text-2);
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 10px 4px 9px;
+  width: fit-content;
+}
+.presence-pill-text {
+  display: flex;
+  flex-direction: column;
+}
+.presence-pill-what {
+  font-size: 11px;
+}
+.presence-pill .dot {
+  margin-top: 4px;
+}
+/* "Presence: Stealth", the mode plainer than the word that says what it is. */
+.presence-pill strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.presence-pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-2);
+}
+
+/* Pause-all banner, under the top bar while everything is paused. */
+.pause-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+  background: var(--warn-soft);
+  color: var(--text);
+  border-bottom: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  font-size: 12.5px;
+}
+.pause-banner .icon {
+  color: var(--warn);
+}
+
+/* Needs you: held items wear the warn soft fill. */
+.lane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lane-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 2px;
+}
+.held-card {
+  background: color-mix(in srgb, var(--warn-soft) 70%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--warn) 30%, var(--border));
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.held-card.active {
+  box-shadow: 0 0 0 2px var(--accent-line);
+}
+.held-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.held-why {
+  font-size: 12px;
+  color: var(--text-2);
+  margin-bottom: 8px;
+}
+.held-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.message-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  max-height: 320px;
+  overflow: auto;
+}
+.held-card textarea {
+  font-family: inherit;
+  font-size: 13px;
+  min-height: 120px;
+}
+
+/* Who: vendor, Road and guest marks. */
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.vendor {
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0 5px;
+}
+.badge.tone-road {
+  --tone: var(--info);
+  --tone-soft: var(--info-soft);
+}
+.badge.tone-guest {
+  --tone: var(--warn);
+  --tone-soft: transparent;
+  border-color: var(--warn);
+}
+.badge.tone-held {
+  --tone: var(--warn);
+  --tone-soft: var(--warn-soft);
+}
+
+/* Conversations */
+.convo {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.thread-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+}
+.thread-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--text);
+}
+.thread-item:hover {
+  background: var(--hover);
+  text-decoration: none;
+}
+.thread-item.active {
+  background: var(--accent-soft);
+}
+.thread-item .meta {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.msg {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--panel);
+}
+.msg.from-owner {
+  border-color: var(--accent-line);
+}
+.msg-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+}
+.msg-deliveries {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.version-switch {
+  margin-left: auto;
+}
+.diff {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.diff del {
+  background: var(--err-soft);
+  color: var(--err);
+  text-decoration: line-through;
+}
+.diff ins {
+  background: var(--ok-soft);
+  color: var(--ok);
+  text-decoration: none;
+}
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.composer textarea {
+  font-family: inherit;
+  font-size: 13px;
+  min-height: 80px;
+}
+.composer-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Agents */
+.roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.agent-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.agent-card .agent-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.agent-card .agent-desc {
+  color: var(--text-2);
+  font-size: 12.5px;
+  min-height: 18px;
+}
+.agent-card .agent-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.secret-once {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.secret-once code {
+  display: block;
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.wizard-steps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.wizard-steps span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wizard-steps span.on {
+  color: var(--text);
+  font-weight: 600;
+}
+.wizard-steps span + span::before {
+  content: '';
+  width: 14px;
+  height: 1px;
+  background: var(--border-strong);
+}
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+.pair-table td:first-child,
+.pair-table td:nth-child(2) {
+  white-space: nowrap;
+}
+
+/* Activity */
+.event {
+  display: grid;
+  grid-template-columns: 64px 190px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+}
+.event:last-child {
+  border-bottom: 0;
+}
+.event .seq {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.event .chain {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.event details summary {
+  cursor: pointer;
+  color: var(--text-2);
+}
+.event pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  max-height: 260px;
+  overflow: auto;
+  font-size: 11.5px;
+}
+.verify-ok {
+  color: var(--ok);
+}
+.verify-bad {
+  color: var(--err);
+}
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.switch-row:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 1080px) {
+  .convo {
+    grid-template-columns: 1fr;
+  }
+  .event {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+}
+
+/* Cards in a grid line up (TensorBank stacks cards with a gap above each next one). */
+.roster > .card + .card,
+.grid-2 > .card + .card {
+  margin-top: 0;
+}
+
+/* Text written by someone outside the Square (a request to connect): shown as theirs, never as the Square's. */
+.untrusted {
+  margin: 4px 0 8px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--border);
+  background: var(--raised);
+  /* Its own colour, not the muted text around it: readable on the raised ground (4.5:1). */
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Code in quiet text (a handle, an address) sits on the raised ground: the quieter text colour isn't readable there. */
+.muted code,
+.small code {
+  color: var(--text-2);
+}
+
+/* A link inside a sentence is underlined, so it is told apart by more than its colour (WCAG 1.4.1). Links that are
+   controls of their own (buttons, signposts, tabs: each has a class) keep their look. */
+:is(p, .muted, .held-why, .attn-detail, .switch-row, .health-grid, .callout-body) a:not([class]) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+:is(p, .muted, .held-why, .attn-detail, .switch-row, .health-grid, .callout-body) a:not([class]):hover {
+  text-decoration-color: currentColor;
+}
+
+/* Today, on a Square without TensorBank: one quiet line, not a warning. */
+.bank-none {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 2px 0;
+}
+
+/* TensorBank's page on a Square without it: its name, what it would hold, how it gets installed, the way back. */
+.bank-absent-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.bank-absent-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 720px;
+  padding: 20px 22px;
+}
+.bank-absent-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.bank-absent-text {
+  min-width: 0;
+}
+.bank-absent-text h2 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.bank-absent-text p {
+  margin: 0 0 16px;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+.bank-absent-text code {
+  font-size: 12.5px;
+  color: var(--text);
+}
+.bank-absent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 600px) {
+  .bank-absent-card {
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+  }
+}
+
+/* Presence → Preview as: the document exactly as served. */
+.preview-pre {
+  max-height: 480px;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--raised);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+/* ---- Finding the pages the sidebar doesn't list (components/Wayfinding.tsx) ----------------------------------------- */
+
+/* A screen's views, side by side under its heading (Work items · Hand-offs; History · Changes by agents): links drawn as
+   the tabs are, the one shown underlined in the accent. */
+.views {
+  display: flex;
+  gap: 2px;
+  margin: -6px 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+.view {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 8px 12px;
+  color: var(--text-2);
+  font-weight: 550;
+}
+.view:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+.view.active {
+  color: var(--text);
+}
+.view.active::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+/* The way back from a page inside a place, above its heading: the places as links, the page itself last and plainer. */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+}
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--text-2);
+  font-weight: 500;
+}
+.crumbs a:hover {
+  color: var(--accent);
+}
+.crumbs a.crumbs-here {
+  color: var(--text);
+}
+.crumbs-sep {
+  color: var(--muted);
+}
+@media (max-width: 900px) {
+  .view {
+    min-height: 44px;
+  }
+  .crumbs a {
+    min-height: 32px;
+  }
+}
+
+/* ---- Today's Health, compact: a name and its value on one line, two to a row on wide screens ------------------------- */
+.today > .health {
+  margin-top: 26px;
+}
+.health .card-head {
+  justify-content: flex-start;
+  margin-bottom: 4px;
+}
+.health-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 36px;
+  margin: 0;
+}
+.health-grid > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 36px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.health-grid dt {
+  flex: none;
+  color: var(--text-2);
+}
+.health-grid dd {
+  min-width: 0;
+  margin: 0;
+  text-align: right;
+}
+.health-note {
+  max-width: 880px;
+  margin: 10px 0 0;
+}
+@media (max-width: 900px) {
+  .health-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Forms: what a field refuses, said under it and kept; a quiet hint in the same place ---------------------------- */
+.field-error,
+.field-hint {
+  margin: -6px 0 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.field-error {
+  color: var(--err);
+}
+.field-error .icon {
+  vertical-align: -2px;
+}
+.field-hint {
+  color: var(--muted);
+}
+input[aria-invalid='true'] {
+  border-color: color-mix(in srgb, var(--err) 60%, var(--border));
+}
+/* A choice among a few (a new agent's role, how much it may help with settings): one to a line, its name, then what
+   choosing it means, quieter. */
+.radio-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+.radio-choices legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--text-2);
+}
+.radio-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 -8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.radio-choice:hover {
+  background: var(--hover);
+}
+.radio-choice input {
+  flex: none;
+  margin: 3px 0 0;
+}
+.radio-choice strong {
+  font-weight: 600;
+}
+.radio-says {
+  display: block;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 10px;
+}
+.consent-refused {
+  margin: 12px 0 0;
+}
+
+/* ---- The S0-S8 pages ------------------------------------------------------------------------------------------------ */
+
+/* Exactly what the public receives (a feed's page, a record's preview): scrolls inside its box, by keyboard too. */
+.json-view {
+  max-height: 320px;
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.json-view:focus-visible {
+  outline-offset: 0;
+}
+.feed-records-head {
+  margin: 22px 0 10px;
+}
+/* A card's Make and Decline, clear of the last change above them. */
+.card-actions {
+  margin-top: 16px;
+}
+/* Someone else's words inside a line of the Square's own (an agent's reason, a record's title): marked as theirs by the
+   same rule down the side, without the block's padding, which would cover the line above. */
+span.untrusted {
+  margin: 0;
+  padding: 1px 7px;
+  border-left-width: 2px;
+  border-radius: 0 4px 4px 0;
+  white-space: normal;
+}
+/* The chosen conversation's quiet line stays readable on its accent ground (4.5:1). */
+.thread-item.active .meta {
+  color: var(--text-2);
+}
+
+/* Settings › Desktop helper, in the order it is set up: numbered steps, then the keys made and its runs. */
+.setup-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 14px 0 18px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.setup-steps > li {
+  position: relative;
+  min-width: 0;
+  padding-left: 34px;
+  counter-increment: step;
+}
+.setup-steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.setup-steps h3,
+.helper-list-h {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  text-transform: none;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.setup-steps p:last-child {
+  margin-bottom: 0;
+}
+.setup-steps .cmd {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.helper-agents {
+  margin-bottom: 10px;
+}
+.helper .composer-row input {
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: 260px;
+}
+.helper-hint {
+  margin: 8px 0 0;
+}
+.helper-made {
+  margin: 12px 0 0;
+}
+.helper-address {
+  margin-top: 8px;
+}
+.helper-list-h {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.helper-runs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 5px 0;
+}
+
+/* Changes by agents: what was done on one line; under it, quieter, what Undo would do or why it can't be undone. */
+.change-row {
+  align-items: flex-start;
+  padding: 9px 0;
+}
+.change-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.change-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+.change-row .btn {
+  margin-top: 1px;
+}
+/* A card's last paragraph ends the card: no gap of its own under it. */
+.page > .card > p:last-child {
+  margin-bottom: 0;
+}
+
+/* One hand-off's page: what came of it (or who holds it now) first, then what was handed over. */
+.handoff-now .untrusted {
+  margin: 6px 0 0;
+}
+.handoff-sub {
+  margin: 10px 0 2px;
+}
+.changes-only {
+  width: fit-content;
+  min-height: 28px;
+  margin: 0 0 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+.changes-head {
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.changes-none {
+  margin: 8px 0;
+}
+
+/* A card an assistant drafted: each change with how it is now over how it would be, whole and easy to compare. */
+.card-diff {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 4px 0 0 26px;
+  font-size: 13px;
+}
+.card-diff > div {
+  display: contents;
+}
+.card-diff dt {
+  padding-top: 1px;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.card-diff dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.card-diff .effect-lines {
+  margin: 0;
+}
+.card-value,
+.card-value.untrusted {
+  white-space: pre-wrap;
+}
+@media (max-width: 900px) {
+  .card-diff {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-left: 0;
+  }
+  .card-diff dd + dt,
+  .card-diff > div + div > dt {
+    margin-top: 8px;
+  }
+}
+
+/* Publish: a feed's way on to its records; a record's preview set off from its buttons. */
+.feed-open {
+  margin-top: 12px;
+}
+.feed-record-says {
+  margin-bottom: 10px;
+}
+.feed-preview {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.feed-preview > p:last-child {
+  margin-bottom: 0;
+}
+/* The hand-offs, a row each. */
+.handoff-rows .switch-row {
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 9px 0;
+}
+.handoff-row-text {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.handoff-row-text a {
+  font-weight: 550;
+  text-decoration: none;
+}
+.handoff-row-text a:hover {
+  text-decoration: underline;
+}
+.handoff-rows + .composer-row,
+.page > .card + .composer-row {
+  margin-top: 12px;
+}
+/* A key a card made, shown once, clear of the changes above it. */
+.card-key {
+  margin: 16px 0 0;
+}
+.handoff-reply {
+  align-items: flex-end;
+  margin-top: 10px;
+}
+.handoff-reply textarea {
+  flex: 1 1 260px;
+  min-height: 72px;
+  font-family: inherit;
+  font-size: 13px;
+}
+/* An agent's own word on what it is doing: its name stays on one line, what it says to the right. */
+.status-row-name {
+  flex: none;
+}
+.status-row-says {
+  text-align: right;
+}
+
+/* ---- Hill climb 2, c2: actions that close the loop on the S0-S8 pages ------------------------------------------------ */
+
+/* A heading inside a card that names a list (Changed with Codex, Helper keys): plain words, a size under the card's own. */
+.plain-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  text-transform: none;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.help-h {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+/* Agents: which of the two ways in fits which app, in one line under the page's words. */
+.add-ways {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 860px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+}
+.add-ways strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* The app sign-in page: the choice between a new agent and an existing one, then what follows from it, set in. */
+.consent-who {
+  margin-top: 4px;
+}
+.consent-pick,
+.consent-new {
+  margin: 0 0 12px;
+  padding: 12px 14px 2px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.consent-pick {
+  padding-bottom: 12px;
+}
+.legend-note {
+  margin-left: 6px;
+  font-weight: 450;
+  color: var(--text-2);
+}
+.consent-sum {
+  margin: 4px 0 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+
+/* Changes by agents: how many can still be undone, said once at the top; in each section those first, the rest folded. */
+.changes-sum {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+}
+.change-rows .change-row:last-child {
+  border-bottom: 0;
+}
+.change-note a {
+  white-space: nowrap;
+}
+.change-undone .change-what {
+  color: var(--text-2);
+}
+.change-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0 2px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--border));
+  border-radius: 9px;
+  background: var(--warn-soft);
+  color: var(--text);
+  font-size: 13px;
+}
+.changes-rest {
+  margin-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.changes-rest > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 0;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.changes-rest > summary::-webkit-details-marker {
+  display: none;
+}
+.changes-rest > summary .muted {
+  font-weight: 450;
+}
+.changes-rest > summary .nav-caret {
+  flex: none;
+  margin-left: 0;
+}
+.changes-rest[open] > summary .nav-caret {
+  transform: rotate(90deg);
+}
+.changes-rest > summary:hover {
+  color: var(--accent);
+}
+.changes-pages {
+  margin-top: 10px;
+}
+
+/* Publish, one feed: where it stands in one strip, then its records (what waits first), then its settings. */
+.feed-state {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.feed-state-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 6px;
+}
+.feed-state-says {
+  flex: 1 1 320px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.feed-state-acts {
+  flex: none;
+}
+.feed-state > p:last-child {
+  margin-bottom: 0;
+}
+.feed-record-waiting {
+  border-color: color-mix(in srgb, var(--info) 38%, var(--border));
+}
+.feed-did {
+  font-weight: 600;
+  color: var(--text);
+}
+.feed-fix {
+  display: flex;
+  gap: 7px;
+  margin: -2px 0 10px;
+  color: var(--text-2);
+}
+.feed-fix > .icon {
+  flex: none;
+  margin-top: 3px;
+}
+.feed-fix a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* A record's preview: what the public receives laid out to read, beside the JSON itself; one under the other on a phone. */
+.feed-preview-says {
+  margin-bottom: 10px;
+}
+.feed-preview-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.feed-preview-cols .section-label {
+  margin: 0 0 6px;
+}
+.feed-preview-read,
+.feed-preview-cols .json-view {
+  height: 360px;
+  max-height: none;
+  margin: 0;
+  overflow: auto;
+}
+.feed-preview-read {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.feed-preview-read:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.feed-preview-acts {
+  gap: 8px 12px;
+}
+.outline {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 0;
+}
+.outline > div {
+  display: contents;
+}
+.outline dt {
+  color: var(--text-2);
+}
+.outline dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.outline-empty {
+  font-style: italic;
+  color: var(--text-2);
+}
+.outline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 2px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: item;
+}
+.outline-list > li {
+  position: relative;
+  padding: 8px 10px 8px 34px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  counter-increment: item;
+}
+.outline-list > li::before {
+  content: counter(item);
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* A value that is itself a list or a group sits under its name, using the width. */
+.outline > div:has(> dd > .outline-list) > dt,
+.outline > div:has(> dd > .outline) > dt {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+.outline > div:has(> dd > .outline-list) > dd,
+.outline > div:has(> dd > .outline) > dd {
+  grid-column: 1 / -1;
+}
+.feed-settings {
+  margin-top: 22px;
+}
+/* The website update (feeds/dispatch.ts): its result in the strip, then its own card before the feed's settings. */
+.feed-state > p.feed-website-strip {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.feed-website {
+  margin-top: 22px;
+}
+.feed-website-says {
+  overflow-wrap: anywhere;
+}
+.feed-website-says .icon {
+  color: var(--err);
+  vertical-align: -2px;
+}
+.feed-website .switch-row > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.feed-website .switch-row .icon {
+  vertical-align: -2px;
+}
+.feed-website-token,
+.feed-website-edit {
+  padding-top: 10px;
+}
+@media (max-width: 640px) {
+  .feed-website .switch-row {
+    flex-wrap: wrap;
+  }
+}
+.feed-hosts {
+  margin: 4px 0 10px;
+}
+.feed-hosts input {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.feed-settings-acts {
+  margin-top: 12px;
+}
+
+/* A card an assistant drafted: a setting written as lines to read (its name, then its value in words). */
+.card-lines {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 0;
+}
+.card-lines > div {
+  display: contents;
+}
+.card-lines dt {
+  padding-top: 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.card-lines dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.card-actions .btn .icon {
+  flex: none;
+}
+
+/* One hand-off held for the owner: the held message itself, decided on its page. */
+.handoff-held {
+  margin-bottom: 16px;
+}
+
+/* Activity: what happened in words; history's own name for it is in the event's Details. */
+.event-what {
+  font-weight: 550;
+}
+.event-code {
+  margin: 6px 0;
+}
+
+/* Settings › Desktop helper: across the page; its steps beside the keys made and its runs. */
+.grid-2 > .helper {
+  grid-column: 1 / -1;
+}
+.helper-lead {
+  max-width: 760px;
+  margin-bottom: 6px;
+}
+.helper-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+}
+.helper-facts li {
+  position: relative;
+  padding-left: 12px;
+}
+.helper-facts li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.helper-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 8px 36px;
+  align-items: start;
+}
+.helper-side .helper-list-h:first-child {
+  margin-top: 14px;
+  padding-top: 0;
+  border-top: 0;
+}
+.setup-steps .helper-cmd {
+  white-space: pre;
+  word-break: normal;
+  overflow-x: auto;
+  user-select: text;
+}
+.helper-cmd:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.helper-more {
+  margin-top: 8px;
+}
+.helper-more > summary {
+  width: fit-content;
+  min-height: 24px;
+  color: var(--accent);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.helper-more[open] > summary {
+  margin-bottom: 6px;
+}
+.helper-made {
+  scroll-margin: 80px 0;
+}
+
+@media (max-width: 900px) {
+  .feed-preview-cols,
+  .helper-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .feed-preview-read,
+  .feed-preview-cols .json-view {
+    height: auto;
+    max-height: 300px;
+  }
+  .outline,
+  .card-lines {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .outline > div + div > dt,
+  .card-lines > div + div > dt {
+    margin-top: 6px;
+  }
+  .outline dt,
+  .card-lines dt {
+    font-size: 12px;
+  }
+  .feed-state-acts {
+    flex: 1 1 100%;
+  }
+  .helper-more > summary,
+  .changes-rest > summary {
+    min-height: 36px;
+  }
+  .helper-more > summary {
+    display: flex;
+    align-items: center;
+  }
+}
+/* Agents on a phone: the page's words take the width, the two ways to add an agent under them. */
+@media (max-width: 900px) {
+  .agents-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+}
+/* Settings: the emergency stop closes the page across its width, apart from the everyday cards. */
+.grid-2 > #emergency {
+  grid-column: 1 / -1;
+}
+
+/* ---- Hill climb 2, c3: the seams (one vocabulary, honest counts, plain decisions, finished states) -------------------- */
+
+/* A held message that single keys act on (a approve, e edit, x reject act on the one with focus) shows that it has
+   focus whenever the keyboard is in use: after an approval by key it moves to the next card, and the ring says which.
+   After a press or a tap focus moves the same way, without a box (c5). */
+.held-card:focus {
+  outline: none;
+}
+.held-card:focus-visible,
+:root[data-input='keyboard'] .held-card:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A held change in plain words: what it would do, each value it sends whole, and its condition; the exact request is
+   one step away. */
+.effect-plain {
+  margin: 2px 0 8px;
+  font-size: 13.5px;
+}
+.effect-plain > p {
+  margin: 0 0 6px;
+}
+.effect-plain .effect-lines {
+  margin: 0 0 6px;
+}
+.effect-plain .effect-lines dd {
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.effect-plain .effect-guard {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.effect-details .effect-lines {
+  margin: 0 0 8px;
+}
+
+/* A notice that something didn't load: what failed (its title), what to do, and, quieter, what the server said: three
+   lines, never one sentence. */
+.callout-do {
+  margin-top: 1px;
+}
+.callout-said {
+  margin-top: 4px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.callout-said-by {
+  font-weight: 550;
+}
+
+/* Today's Health: what isn't set up says how to, one step away, in the row. */
+.health-how > summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 10px;
+  list-style: none;
+  cursor: pointer;
+}
+.health-how > summary::-webkit-details-marker {
+  display: none;
+}
+.health-how-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 2px;
+}
+.health-how[open] .health-how-link {
+  color: var(--text-2);
+}
+.health-how > p {
+  max-width: 520px;
+  margin: 6px 0 2px auto;
+  color: var(--text-2);
+  font-size: 12.5px;
+  text-align: left;
+}
+.health-grid > div:has(.health-how[open]) {
+  flex-wrap: wrap;
+}
+
+/* The app sign-in page while nothing is chosen: what it waits for, quietly, above the buttons. */
+.consent-wait {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  color: var(--text-2);
+}
+
+/* Settings: the two ways to stop, side by side in one card, each saying when it is the one to use. */
+.stops-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 36px;
+}
+.stop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.stop + .stop {
+  padding-left: 36px;
+  border-left: 1px solid var(--border);
+}
+.stop h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  text-transform: none;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.stop h3 .icon {
+  color: var(--text-2);
+}
+.stop-when {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+.stop-when strong {
+  font-weight: 600;
+}
+.stop > p.small {
+  margin-bottom: 12px;
+}
+.stop > .btn {
+  margin-top: auto;
+}
+.page > .stops + .helper,
+.page > .helper + .settings-cols {
+  margin-top: 16px;
+}
+/* The other cards in two columns, each as tall as what it holds: none is stretched half empty beside a longer one. */
+.settings-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.settings-cols > div {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.settings-cols .card + .card {
+  margin-top: 0;
+}
+@media (max-width: 900px) {
+  .stops-cols,
+  .settings-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stop + .stop {
+    margin-top: 14px;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+}
+
+/* Settings › Desktop helper: where each step stands, beside its name; the start line whole, a command to a row, wrapped
+   at its spaces; the settings file as an example to copy; a key's own state under its name. */
+.setup-steps h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.setup-steps .helper-cmd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: break-word;
+  overflow-x: visible;
+  user-select: text;
+}
+.helper-cmd > span {
+  display: block;
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+.setup-steps .helper-json {
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.helper-json:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+/* A fold-out under a step: the same caret at every width (a phone drew none). */
+.helper-more > summary,
+.feed-preview-json > summary {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  list-style: none;
+}
+.helper-more > summary::-webkit-details-marker,
+.feed-preview-json > summary::-webkit-details-marker {
+  display: none;
+}
+.helper-more > summary .nav-caret,
+.feed-preview-json > summary .nav-caret {
+  flex: none;
+  margin-left: 0;
+  color: currentColor;
+}
+.helper-more[open] > summary .nav-caret,
+.feed-preview-json[open] > summary .nav-caret {
+  transform: rotate(90deg);
+}
+.helper-key-row {
+  align-items: flex-start;
+}
+.helper-key-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 4px;
+}
+
+/* Changes by agents: what undoing is, once per section; each row's button named for what it does, as wide as its words. */
+.changes-how {
+  margin: 0 0 4px;
+}
+.change-row .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.change-what .badge {
+  vertical-align: 1px;
+}
+.help-how {
+  margin: 0 0 4px;
+}
+@media (max-width: 600px) {
+  /* On a phone the button goes under the change it undoes, so neither is squeezed. */
+  .change-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .change-row .change-text {
+    flex-basis: 100%;
+  }
+}
+
+/* Hand-offs, grouped by where each stands: the state once, as its group's heading; rows without a badge each. */
+.handoff-groups {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.handoff-group + .handoff-group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.handoff-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 10px 0 2px;
+}
+.handoff-group-head h2 {
+  font-size: 13.5px;
+}
+.handoff-group-head .muted {
+  margin-left: 4px;
+  color: var(--text-2);
+}
+.handoff-row-when {
+  flex: none;
+  text-align: right;
+  color: var(--text-2);
+}
+.handoff-rows .switch-row:last-child {
+  border-bottom: 0;
+}
+.handoff-held > h2 {
+  margin: 0 0 8px;
+}
+.handoff-held > p:last-child {
+  margin: 8px 0 0;
+}
+@media (max-width: 900px) {
+  .handoff-group-head .muted {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+  .handoff-row-when {
+    text-align: left;
+  }
+}
+
+/* Publish, a record's preview: everything the public receives, as long as it is (nothing scrolls inside the card, so
+   Publish comes after what it publishes); a date in words with its exact value beside it; an address wrapping after a
+   slash; the JSON itself one step away, wrapped to the card's width. */
+.feed-preview-read {
+  height: auto;
+  max-height: none;
+  margin: 0 0 10px;
+  overflow: visible;
+}
+.feed-preview-json {
+  margin: 0 0 12px;
+}
+.feed-preview-json > summary {
+  min-height: 28px;
+  color: var(--accent);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.feed-preview-json > summary .muted {
+  color: var(--text-2);
+}
+.feed-preview-json .json-view {
+  height: auto;
+  max-height: 420px;
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.outline-exact {
+  margin-left: 6px;
+  color: var(--text-2);
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.outline dd:has(> .outline-url) {
+  overflow-wrap: normal;
+}
+.outline-url {
+  overflow-wrap: break-word;
+}
+/* A record that takes focus after an action (published, held) stops clear of the top bar and the phone's place bar. */
+.feed-record,
+.feed-record h2 {
+  scroll-margin-top: 72px;
+}
+@media (max-width: 900px) {
+  .feed-preview-read {
+    max-height: none;
+  }
+  .outline-exact {
+    display: block;
+    margin-left: 0;
+    white-space: normal;
+  }
+  .helper-more > summary,
+  .feed-preview-json > summary {
+    min-height: 36px;
+  }
+}
+/* The start line's words: each kept whole where it fits (a flag such as -OutFile is never split after its hyphen); one
+   longer than the row breaks after a slash or a backslash. */
+.helper-cmd-word {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-indent: 0;
+  vertical-align: top;
+}
+
+/* ---- Hill climb 2, c4: the phone first-class, setup that explains itself --------------------------------------------- */
+
+/* Publish, a record's preview. Its data reads as compact rows at every width, a name beside its value (a phone stacked
+   them, one field to two lines); what is empty is one quiet line under the rows. */
+.feed-preview-read .outline {
+  grid-template-columns: fit-content(42%) minmax(0, 1fr);
+  gap: 5px 14px;
+}
+.feed-preview-read .outline > div + div > dt {
+  margin-top: 0;
+}
+.feed-preview-read .outline dt {
+  font-size: inherit;
+}
+.outline-empties {
+  margin: 6px 0 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.outline + .outline-empties {
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+.outline-empties-lead {
+  font-weight: 550;
+}
+.outline dd > .outline-list {
+  margin-top: 4px;
+}
+/* Publish stays in view while the preview is read: a bar at the foot of the open preview that follows the screen (above
+   the phone's tab bar) and comes to rest under what it publishes. */
+.feed-publish-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 12px -18px -16px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 11px 11px;
+  background: var(--panel);
+  box-shadow: 0 -10px 18px -14px rgb(0 0 0 / 0.35);
+}
+.feed-publish-says {
+  color: var(--text-2);
+}
+.feed-preview:has(> .feed-publish-bar) > .feed-preview-json {
+  margin-bottom: 0;
+}
+@media (max-width: 900px) {
+  /* The content area already ends above the tab bar (its padding), which is where the bar comes to rest. */
+  .feed-publish-bar {
+    gap: 4px 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    /* Down to the tab bar itself: nothing of the preview shows in a sliver between them. */
+    bottom: -4px;
+  }
+  .feed-publish-bar .btn {
+    min-height: 40px;
+  }
+  .feed-publish-says {
+    flex-basis: 100%;
+  }
+  .outline-list > li {
+    padding: 8px 10px 8px 28px;
+  }
+  .outline-list > li::before {
+    left: 9px;
+  }
+}
+.outline-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.outline-inline-name {
+  color: var(--text-2);
+}
+
+/* Settings › Desktop helper: the steps are one key's at a time (whose, said above them); where each agent works is
+   filled in on the page, a row an agent; each key beside them says how far its own helper has got; a run that didn't
+   end well says what to do next, under it. */
+.helper-for {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.helper-for strong {
+  font-weight: 600;
+}
+.helper-for + .setup-steps {
+  margin-top: 14px;
+}
+.helper-places {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.helper-places > li {
+  display: grid;
+  grid-template-columns: minmax(96px, max-content) max-content minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: center;
+}
+.helper-place-write {
+  grid-column: 3;
+}
+.helper-place-name {
+  font-weight: 550;
+}
+.helper-places select,
+.helper-places input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+.helper-place-folder input {
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12px;
+}
+.helper-place-write {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.helper-place-wrong {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.helper-place-note {
+  grid-column: 3;
+  margin: 0;
+  line-height: 1.45;
+}
+.helper-copy {
+  align-items: flex-start;
+}
+.helper-copy > .btn {
+  flex: none;
+}
+.helper-copy > span {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding-top: 4px;
+}
+.helper-copy strong {
+  font-weight: 600;
+  color: var(--text-2);
+}
+.helper-more > .btn {
+  margin-top: 2px;
+}
+.helper-key-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 -8px;
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+.helper-key-row:last-of-type {
+  border-bottom: 0;
+}
+.helper-key-shown {
+  border-bottom-color: transparent;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+.helper-key-text {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  min-width: 0;
+}
+.helper-key-acts {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.helper-key-here {
+  padding: 0 4px;
+  color: var(--text-2);
+}
+.helper-key-shown .muted {
+  color: var(--text-2);
+}
+.helper-run-next {
+  display: flex;
+  flex-basis: 100%;
+  gap: 6px;
+  margin: 1px 0 4px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: var(--raised);
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.helper-run-next > .icon {
+  flex: none;
+  margin-top: 2px;
+}
+@media (max-width: 900px) {
+  .helper-places > li {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+  .helper-place-folder,
+  .helper-place-write,
+  .helper-place-note {
+    grid-column: 1 / -1;
+  }
+  .helper-places select,
+  .helper-places input:not([type='checkbox']) {
+    min-height: 40px;
+  }
+  .helper-place-write {
+    min-height: 32px;
+  }
+  .helper-key-acts .btn,
+  .helper-copy > .btn,
+  .helper-for .btn {
+    min-height: 36px;
+  }
+}
+
+/* Agents: the one way in for a new AI app (the setup prompt, with what happens next), and beside it, quieter, the other
+   way and whom it is for. */
+.connect-app {
+  margin-bottom: 4px;
+  padding: 0;
+}
+.connect-ways {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+.connect-way {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 18px;
+}
+.connect-way + .connect-way {
+  border-left: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  border-radius: 0 11px 11px 0;
+}
+.connect-way h2,
+.connect-way h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.connect-way h3 {
+  font-size: 13.5px;
+}
+.connect-way p {
+  margin: 0;
+}
+.connect-for {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.connect-for strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.connect-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 4px;
+  padding-left: 18px;
+  color: var(--text-2);
+}
+.connect-steps strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.connect-off {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  color: var(--warn);
+}
+.connect-way > .btn,
+.connect-way > #setup-prompt {
+  margin-top: auto;
+}
+.connect-way > p.small.muted {
+  margin-bottom: 4px;
+}
+@media (max-width: 900px) {
+  .connect-ways {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .connect-way + .connect-way {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+    border-radius: 0 0 11px 11px;
+  }
+  .connect-way .btn {
+    min-height: 40px;
+  }
+}
+
+/* A new agent's role, the one choice that is for good: marked as that before either is chosen; the two side by side,
+   each with what it means, the one chosen outlined. */
+.role-forever {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin: 0 0 8px;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--border));
+  border-radius: 8px;
+  background: var(--warn-soft);
+  color: var(--text);
+}
+.role-forever .icon {
+  align-self: center;
+  flex: none;
+  color: var(--warn);
+}
+.role-forever strong {
+  font-weight: 600;
+}
+.role-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.role-choices > .role-choice,
+.role-cards > .role-choice {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+}
+.role-choices > .role-choice + .role-choice {
+  margin-top: 6px;
+}
+.role-choice.on {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.role-choice.on .radio-says {
+  color: var(--text);
+}
+.add-which {
+  margin: 0 0 14px;
+}
+@media (max-width: 600px) {
+  .role-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A card an assistant drafted: a change made has its undo on the card, under what it changed; a key it made says where
+   it goes next. */
+.card-undo {
+  margin: 10px 0 0 26px;
+}
+p.card-undo {
+  margin-bottom: 0;
+}
+.card-key-next {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.card-key-next code {
+  display: inline;
+  padding: 1px 5px;
+  user-select: text;
+}
+.card-lines .untrusted {
+  display: inline-block;
+}
+@media (max-width: 900px) {
+  .card-undo {
+    margin-left: 0;
+  }
+  .card-undo .btn,
+  .card-actions .btn {
+    min-height: 40px;
+  }
+}
+
+/* Hand-offs: the list in one line above it (how many stand where, each a jump; whose are shown); "With an agent" opens
+   with its newest few. */
+.handoff-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin: 0 0 10px;
+}
+.handoff-bar .handoff-jumps {
+  margin: 0;
+}
+.handoff-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+}
+.handoff-who select {
+  width: auto;
+  min-width: 150px;
+}
+.handoff-paged {
+  margin: -4px 0 10px;
+}
+.handoff-group > .group-more {
+  margin: 4px 0 8px;
+}
+@media (max-width: 900px) {
+  .handoff-who {
+    flex: 1 1 100%;
+  }
+  .handoff-who select {
+    flex: 1 1 auto;
+    min-height: 40px;
+  }
+}
+
+/* Settings in named groups: an index under the page's heading, each group's name over one line of what it holds, each a
+   jump to it (five across on wide screens, two to a row on a phone); Back to top, in the top bar or the phone's place
+   bar once the page has scrolled, returns to it. */
+.settings-index {
+  margin: 0 0 16px;
+}
+.settings-index ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.settings-index a {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  height: 100%;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
+.settings-index a:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.settings-index a > .icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--text-2);
+}
+.settings-index a > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.settings-index strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.settings-index-says {
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.settings-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 2px 2px -6px;
+}
+.settings-group-head h2 {
+  font-size: 14px;
+}
+@media (max-width: 1180px) {
+  .settings-index-says {
+    display: none;
+  }
+  .settings-index a {
+    align-items: center;
+  }
+}
+@media (max-width: 900px) {
+  .settings-index ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .settings-index a {
+    min-height: 44px;
+    align-items: flex-start;
+  }
+  .settings-index-says {
+    display: block;
+  }
+  .settings-index li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A primary button that can't be pressed yet looks it: flat and quiet, never a dimmer blue (the reason is said beside
+   it). One that is busy with its own action keeps its colour, with its spinner. */
+.btn-primary:disabled:not([aria-busy='true']) {
+  border-color: var(--border);
+  background: var(--raised);
+  color: var(--muted);
+  box-shadow: none;
+  opacity: 1;
+}
+.btn-primary:disabled:not([aria-busy='true']) .icon {
+  opacity: 0.7;
+}
+
+/* Conversations: a title on one line on wide screens, wrapped to two on a phone (never cut at the card's edge); what
+   kind of conversation it is, in its quiet line. */
+.thread-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.thread-kind {
+  color: var(--text-2);
+  font-weight: 550;
+}
+@media (max-width: 1080px) {
+  .convo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .thread-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+/* Ask an agent, on a phone: whom to ask, two to a row, each a comfortable target. */
+@media (max-width: 600px) {
+  .ask-who {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 10px;
+  }
+  .ask-who label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0 9px;
+    min-height: 44px;
+    padding: 4px 0;
+  }
+  .ask-who label input {
+    grid-row: 1 / span 2;
+  }
+  .ask-who label .vendor {
+    grid-column: 2;
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    font-size: 11.5px;
+    line-height: 1.2;
+  }
+}
+
+/* An agent's status rows on a phone: the name of each over what it says, both from the left (the value wrapped as a
+   right-aligned paragraph beside its name). */
+@media (max-width: 600px) {
+  .switch-row:has(> .status-row-says) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .status-row-name {
+    font-size: 12.5px;
+    color: var(--text-2);
+  }
+  .status-row-says {
+    text-align: left;
+    color: var(--text);
+  }
+  /* Changes by agents: a row's link and its undo button are two targets with air between them. */
+  .change-row {
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .change-note a {
+    display: inline-block;
+    padding: 6px 0 2px;
+  }
+  .change-row .btn {
+    min-height: 40px;
+  }
+}
+/* What each choice means (a help level, a role) is read as closely as its name on a phone: a size up, and less quiet. */
+@media (max-width: 600px) {
+  .radio-says {
+    color: color-mix(in srgb, var(--text) 70%, var(--text-2));
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .radio-choice {
+    padding: 8px;
+  }
+}
+/* A record's preview on a phone: the way to the exact JSON is its own short line. */
+@media (max-width: 600px) {
+  .feed-preview-json > summary .muted {
+    display: none;
+  }
+}
+/* The desktop helper's agents to tick, on a phone: two to a row, each a comfortable target. */
+@media (max-width: 600px) {
+  .helper-agents .checks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 10px;
+  }
+  .helper-agents .checks label {
+    min-height: 40px;
+  }
+}
+/* Why a dialog's main button can't be pressed yet: beside it, at the start of the dialog's foot. */
+.dialog-foot-says {
+  align-self: center;
+  margin-right: auto;
+  min-width: 0;
+}
+/* What a help level never covers is part of the choice: read as plainly as the levels' own words, not as a footnote. */
+.help-limits {
+  color: var(--text-2);
+}
+/* Someone else's words inside a line, where the line wraps (a phone): each line of them keeps the rule down its side and
+   its own ground, instead of one box cut in two. */
+span.untrusted {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Where they are the whole of a row's detail (an agent's own reason, on Today), they are one block, however long. */
+.attn-detail > span.untrusted:only-child {
+  display: inline-block;
+}
+/* A page that is one card under its heading (the app sign-in page, entering a credential): the heading stands clear of
+   the card, its icon on the words' line. */
+.page > h1:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.page > h1:first-child + .card {
+  margin-top: 14px;
+}
+
+/* ---- Hill climb 2, c5: guidance that steps aside, one wording per concept, shorter pages -------------------------------- */
+
+/* Agents, once an agent is here: the way in for another app is one row (the prompt, the other way, how it works). */
+.connect-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 10px 14px;
+}
+.connect-bar h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.connect-bar-says {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.connect-bar-do {
+  display: inline-flex;
+}
+.connect-how {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 27px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.connect-how:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.connect-how:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.connect-how .icon {
+  transform: rotate(90deg);
+  transition: transform 0.12s ease;
+}
+.connect-how[aria-expanded='true'] .icon {
+  transform: rotate(-90deg);
+}
+.connect-bar-off {
+  padding: 0 14px 10px;
+}
+.connect-compact .connect-ways {
+  border-top: 1px solid var(--border);
+}
+.connect-compact .connect-way {
+  padding: 12px 14px 14px;
+}
+.connect-terminal {
+  max-width: 62ch;
+}
+@media (max-width: 900px) {
+  /* Its name and "How it works" on one line, what to press on the next. */
+  .connect-bar h2 {
+    flex: 1 1 auto;
+    order: 1;
+  }
+  .connect-how {
+    order: 2;
+    min-height: 36px;
+  }
+  .connect-bar-says {
+    display: none;
+  }
+  .connect-bar-do,
+  .connect-bar > .btn {
+    order: 3;
+  }
+  .connect-bar .btn {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 13.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .connect-how .icon {
+    transition: none;
+  }
+}
+
+/* Add an agent, by hand: whom this way is for, and the other way one press from here, in one quiet line (no stack of
+   callouts above the first question). */
+.add-which {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.add-which-says {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.add-which-says strong {
+  font-weight: 600;
+}
+/* The one choice that is for good, said in its question: a lock and the words, in the warning's colour. */
+.role-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-weight: 550;
+  white-space: nowrap;
+}
+.role-lock .icon {
+  flex: none;
+}
+
+/* The app sign-in page with a new agent: who it is, what it is, then the check before Allow. Each part under a small
+   numbered heading; the check is the rows a drafted change's card shows. */
+.consent-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+.consent-new > .consent-step:first-of-type {
+  margin-top: 0;
+}
+.consent-n {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.consent-new {
+  padding-bottom: 12px;
+}
+.consent-new > .radio-choices:last-child {
+  margin-bottom: 0;
+}
+.consent-review {
+  margin: 0 0 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+.consent-review > .consent-step {
+  margin-top: 0;
+}
+.consent-review .card-lines {
+  gap: 5px 14px;
+  font-size: 13px;
+}
+.consent-review .card-lines dt {
+  padding-top: 1px;
+}
+@media (max-width: 600px) {
+  .consent-review .card-lines {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .consent-review .card-lines dd {
+    margin-bottom: 7px;
+  }
+}
+
+/* Today: what a lane holds beyond the cards shown in full (held messages after the first three), one quiet row under
+   them, with the way to the whole list. */
+.lane-more {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 8px 0 0;
+  padding: 9px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  color: var(--text);
+}
+.lane-more > .icon {
+  flex: none;
+  color: var(--warn);
+}
+.lane-more > span {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.lane-more strong {
+  font-weight: 600;
+}
+.lane-more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .lane-more a {
+    min-height: 36px;
+  }
+}
+
+/* Conversations: a hand-off run again and again is one row with its count; opened, its runs are listed under it, set in. */
+.thread-runs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.thread-runs-head {
+  position: relative;
+  width: 100%;
+  padding-right: 30px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.thread-runs-head:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.thread-runs-caret {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  color: var(--muted);
+  transform: rotate(90deg);
+}
+.thread-runs-head.open .thread-runs-caret {
+  transform: rotate(-90deg);
+}
+.thread-runs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 4px 12px;
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
+}
+.thread-run {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+}
+.thread-run .thread-title {
+  flex: none;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .thread-run {
+    min-height: 40px;
+    align-items: center;
+  }
+}
+
+/* Hand-offs: which page of a long list this is, said in the same line as its counts (the one place they are said). */
+.handoff-bar {
+  justify-content: flex-start;
+}
+.handoff-bar .handoff-paged {
+  margin: 0 -8px 0 0;
+}
+.handoff-bar .handoff-jumps {
+  margin-right: auto;
+}
+/* A hand-off handed back: the way on, under what came back. */
+.handoff-next {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--ok) 25%, var(--border));
+  color: var(--text-2);
+}
+.handoff-next > span {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.handoff-next strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.handoff-next .btn {
+  flex: none;
+}
+@media (max-width: 900px) {
+  .handoff-next .btn {
+    min-height: 40px;
+  }
+}
+
+/* Changes by agents: every row the same two lines with 8 px between rows' text and their rule; whose changes to show, as
+   Hand-offs filters its list. */
+.change-rows .change-row {
+  align-items: center;
+  padding: 8px 0;
+}
+.change-what {
+  overflow-wrap: anywhere;
+}
+.change-note {
+  min-height: 18px;
+}
+.change-dot {
+  color: var(--muted);
+}
+.changes-sum a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+.changes-sum a:hover {
+  color: var(--text);
+}
+.changes-who {
+  margin: -6px 0 14px;
+}
+@media (max-width: 900px) {
+  .change-rows .change-row {
+    padding: 12px 0;
+  }
+  .changes-who {
+    display: flex;
+    margin-top: 0;
+  }
+  .changes-sum a {
+    display: inline-block;
+    padding: 4px 0;
+  }
+}
+
+/* An assistant's page at a glance, under its tabs: its help level and what it drafted, each a jump to its part. */
+.agent-glance {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0 0 12px;
+}
+.agent-glance > a,
+.agent-glance > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-2);
+  text-decoration: none;
+}
+.agent-glance > a:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.agent-glance strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.agent-glance > .agent-glance-waits {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.agent-glance > .agent-glance-quiet {
+  border-color: transparent;
+}
+.agent-controls-last {
+  margin-top: 16px;
+}
+@media (max-width: 900px) {
+  .agent-glance > a,
+  .agent-glance > span {
+    min-height: 36px;
+  }
+}
+
+/* Publish: a time's exact value beside its words; a new feed's schema, explained, with an example to start from. */
+.feed-schema-says {
+  max-width: 78ch;
+}
+.feed-schema-do {
+  margin: 0 0 12px;
+}
+
+/* The sign-in page, kept short: a help level and what it means on one line; what can change later, one quiet line. */
+.consent-help .radio-choice {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.consent-help .radio-choice > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+.consent-help .radio-choice strong {
+  min-width: 56px;
+}
+.consent-later {
+  margin: 8px 0 0;
+  color: var(--text-2);
+}
+.role-choices > .role-choice {
+  padding: 8px 12px;
+}
+
+/* On a phone nothing to press is under 24 px tall (WCAG 2.2, 2.5.8), and what costs nothing is taller: a checkbox or a
+   radio with its words, a disclosure's summary, a row that is one link. */
+@media (max-width: 900px) {
+  .checks label {
+    min-height: 32px;
+  }
+  .page details:not([class]) > summary {
+    min-height: 28px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .handoff-rows .handoff-link {
+    display: inline-block;
+    padding: 4px 0;
+  }
+  .change-what > a,
+  .change-note a {
+    display: inline-block;
+    padding: 4px 0;
+  }
+  .thread-item {
+    min-height: 44px;
+  }
+}
+/* A key's technical details, one step away from the plain instruction. */
+.card-key-tech {
+  margin-top: 4px;
+  color: var(--text-2);
+}
+.card-key-tech > summary {
+  width: fit-content;
+  color: var(--muted);
+  cursor: pointer;
+}
+.card-key-tech code {
+  overflow-wrap: anywhere;
+}
+
+/* Changes by agents: its one line of counts and whose changes to show share a row. */
+.changes-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin: 0 0 14px;
+}
+.changes-top > .changes-sum,
+.changes-top > .changes-who {
+  margin: 0;
+}
+.changes-top > .changes-sum {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+.changes-top:empty {
+  display: none;
+}
+
+/* ---- The ten fixes after hill climb 2 ---------------------------------------------------------------------------- */
+
+/* A heading with its badges beside it: the badges sit outside the heading, so the heading is named by its words alone
+   (a screen reader's list of headings says "Morning Digest", not "Morning Digest OpenRouter Bot Enabled"). */
+.h-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.h-row > :is(h1, h2, h3) {
+  min-width: 0;
+  margin: 0;
+}
+.page-head .h-row {
+  margin-bottom: 4px;
+}
+.page-head .h-row > h1 {
+  margin-bottom: 0;
+}
+.setup-steps .h-row {
+  margin: 0 0 8px;
+}
+.setup-steps .h-row > h3 {
+  margin: 0;
+}
+.h-row.help-h {
+  margin-bottom: 6px;
+}
+.h-row.help-h > .plain-h {
+  margin: 0;
+}
+
+/* Agents: one just allowed on the sign-in page is marked New, with what comes next, until it is opened or calls in. */
+.agent-card.agent-new {
+  border-color: var(--accent-line);
+}
+.agent-next {
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: var(--raised);
+  color: var(--text-2);
+  line-height: 1.45;
+}
+.agent-next strong {
+  font-weight: 600;
+  color: var(--text);
+}
+/* The setup prompt copied: said beside its step, where it stays. */
+.connect-copied {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ok);
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+/* Add an agent, the dialog: its two ways side by side, the usual one (the setup prompt) first and wider. */
+.add-ways {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 12px;
+}
+.add-way {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.add-way-main {
+  border-color: var(--accent-line);
+}
+.add-way h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.add-way p {
+  margin: 0;
+}
+.add-way > .btn {
+  margin-top: auto;
+}
+.add-way > p.small.muted {
+  margin-bottom: 4px;
+}
+@media (max-width: 900px) {
+  .add-ways {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Settings › Desktop helper: why only some agents are offered, under the question; the program an agent is started
+   with, named beside its choice; and a key's Revoke on a line of its own, at the row's start, away from Show steps. */
+.helper-agents-says {
+  max-width: 72ch;
+  margin: 0 0 6px;
+}
+.helper-others {
+  margin: 6px 0 0;
+}
+.helper-others-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.helper-others-all:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.helper-place-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.helper-place-label {
+  color: var(--text-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.helper-key-revoke {
+  display: flex;
+  flex-basis: 100%;
+}
+@media (max-width: 900px) {
+  .helper-others-all {
+    display: flex;
+    min-height: 36px;
+    text-align: left;
+  }
+  .helper-key-revoke {
+    margin-top: 4px;
+  }
+}
+
+/* A hand-off handed back: a plain panel (handed back says where it stands, never that it went well), one line on what
+   seeing it means, and the reply to its agent under what came back. */
+.handoff-back .handoff-next {
+  display: block;
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.handoff-back .handoff-reply {
+  margin-top: 10px;
+}
+.handoff-open {
+  margin: 8px 0 0;
+}
+
+/* Today: "Show all N" beside what is left of the held messages; Health's row of what to check, the full width. */
+.lane-more .lane-more-all {
+  min-height: 32px;
+  margin: 0;
+}
+.health-grid > .health-check {
+  grid-column: 1 / -1;
+}
+.health-check dt {
+  color: var(--warn);
+}
+
+/* A change card: the same words on both sides are said once, as no change to see. */
+.card-same {
+  margin: 4px 0 0;
+}
+
+/* Focus moved to the one button to press next (a key shown once: Copy key) shows its ring on the button's own shape. */
+:root .btn[data-focus-moved][data-focus-moved]:focus {
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* On a phone (under 480 px wide) every button in the content and in a dialog is a comfortable target, 44 px tall at
+   least (WCAG 2.5.5; it was 27 px): approving, rejecting, holding, publishing, unpublishing, undoing and the rest, so no
+   decision is a small target. Customize navigation's compact row buttons keep their own size. */
+@media (max-width: 480px) {
+  :is(#main, .dialog) .btn:not(.sidebar-edit *),
+  #main .group-more {
+    min-height: 44px;
+  }
+}
+
+/* A long name in a dialog's title wraps instead of pushing the close button out (B3 r2-23). */
+.dialog-head h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Permission rules (Agents: Access, and the Add wizard's Access step): at phone width each rule is a labelled stack, so
+   long action titles and agent names never widen the page (B3 design-22). */
+.rules-table select {
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  .rules-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .rules-table,
+  .rules-table tbody,
+  .rules-table tr,
+  .rules-table td {
+    display: block;
+    width: 100%;
+  }
+  .rules-table tr {
+    position: relative;
+    padding: 8px 40px 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .rules-table tr:last-child {
+    border-bottom: 0;
+  }
+  .rules-table td {
+    border-bottom: 0;
+    padding: 4px 0;
+  }
+  .rules-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11.5px;
+    color: var(--text);
+    font-weight: 550;
+    margin-bottom: 2px;
+  }
+  .rules-table td select {
+    width: 100%;
+  }
+  .rules-table td.rules-remove {
+    position: absolute;
+    top: 8px;
+    right: 0;
+    width: auto;
+  }
+}
+
+/* Light-theme contrast (J1, owner's decision; QC-b2-rc4-18, rc7-10, QC-a4-21): badge text and muted text meet WCAG AA
+   for small text (4.5:1) on every light background, checked from this file by apps/square-server/test/j1-contrast.test.ts.
+   Each badge colour is its tone's own hue, darkened until it passes over the tone's tint; the tones themselves (buttons,
+   borders, icons) are unchanged. Set in the light theme only: the dark theme's badges keep their tone colours. */
+/* QC-j1-r1-13, -o2: and on the held card's tint and under the pointer (--hover), in both themes. The dark theme is
+   :root's default (tensorbank.css), so its values sit there too; the light block below comes later and wins. */
+:root,
+[data-theme='dark'] {
+  --badge-accent: #7f9eff;
+  --badge-err: #ff7575;
+  --muted: #8b929b;
+}
+[data-theme='light'] {
+  --badge-accent: #2d4eed;
+  --badge-violet: #6e3fdd;
+  --badge-ok: #136f45;
+  --badge-warn: #885a04;
+  --badge-err: #ba2929;
+  --badge-info: #0f6a85;
+  --muted: #636a75;
+}
+/* Every tone sets its own, so a badge never takes an enclosing tone's colour (the property is inherited). */
+.tone-neutral {
+  --tone-ink: var(--text-2);
+}
+.tone-accent {
+  --tone-ink: var(--badge-accent, var(--accent));
+}
+.tone-violet {
+  --tone-ink: var(--badge-violet, var(--violet));
+}
+.tone-ok {
+  --tone-ink: var(--badge-ok, var(--ok));
+}
+.tone-warn {
+  --tone-ink: var(--badge-warn, var(--warn));
+}
+.tone-err {
+  --tone-ink: var(--badge-err, var(--err));
+}
+.tone-info {
+  --tone-ink: var(--badge-info, var(--info));
+}
+.badge {
+  color: var(--tone-ink, var(--tone));
+}
+/* QC-j1-r2-29: in the light theme the primary button's text is white, so its hover darkens rather than lightens
+   (TensorBank's mix toward white gave about 3.9:1). The dark theme's dark text gains from TensorBank's lighter hover. */
+[data-theme='light'] .btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, black);
+}
+/* A link on a held card (its hand-off line) is small text on the card's tint: the accent's badge colour (-o2). */
+.held-card a {
+  color: var(--badge-accent, var(--accent));
+}

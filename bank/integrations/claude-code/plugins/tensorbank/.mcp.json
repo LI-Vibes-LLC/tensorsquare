@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tensorbank": {
+      "type": "http",
+      "url": "${TENSORBANK_MCP_URL}"
+    }
+  }
+}

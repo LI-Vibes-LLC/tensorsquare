@@ -1,0 +1,78 @@
+# TensorSquare on Fly.io: an ordinary Fly app with one Machine and one volume, on the same image as Railway and Compose
+# (Dockerfile; docs/container.md). Settings checked against Fly's configuration reference, 22 Nov 2026.
+#
+# Not yet tested on Fly: this file follows Fly's documentation, but no Square has been deployed and run there yet. Of
+# the ways to host it, the tested route is a VPS (docs/container.md).
+#
+# Every deploy is one command, run in a clone of `stable` (it moves only after a release passes review), naming your
+# app; the first one (while the app has no Machine) adds --first and your region, and creates the app from this file:
+#   sh deploy/container/deploy.sh fly ../release.env <your app> --first --region <region>    # the first deploy
+#   sh deploy/container/deploy.sh fly ../release.env <your app>                              # every deploy after it
+# It finds the app in your list of Fly apps (an app that exists with no Machine yet, after a first deploy that stopped
+# part way, with no Machine and no volume, takes --first again and isn't launched twice; with volumes it is refused,
+# docs/hosting.md), exports the release's own files to a new folder and deploys
+# that folder with this file exactly as the release has it, your app's name and region given on Fly's command line
+# (--app, --primary-region: the running Machine's region unless --region names one), --ha=false; then it checks that
+# the app has one Machine (the same one), that https://<your app>.fly.dev answers healthy, and that the running Square
+# is the release, the same Machine not restarted in between. This file is the release's: changes of your own to it aren't carried (settings go through
+# `fly secrets set`; docs/hosting.md, Changing a setting). Then: fly ssh console -a <your app> -C "tensorsquare owner:invite"
+# (the first owner's link, in a root-only file).
+#
+# When the release changes, the same command first pins a point with the running release and copies it into ../points/<your app>/ beside the clone, checked, before it deploys; keep that copy apart from the key (docs/container.md, Rolling back an upgrade (the Fly column)): no rollback in place on Fly.
+#
+# One Machine, always. A Square is one instance with one volume; volumes aren't shared or replicated, so a second
+# Machine (fly scale count 2, or a deploy with --ha) would be a second, separate Square behind the same address. Keep
+# the count at 1. Backups: docs/container.md, The recovery key. Fly's volume snapshots are off (below; why:
+# docs/container.md, Limits on a host). A volume made before this setting keeps them until you turn them off:
+# fly volumes update <volume id> --scheduled-snapshots=false.
+#
+# The Square's address is https://<app>.fly.dev unless TS_PUBLIC_URL says otherwise (set it for a domain of your own,
+# after adding the certificate: fly certs add).
+
+app = "tensorsquare-example"
+primary_region = "ams"
+
+# The supervisor stops the Square, its worker and its Bank on SIGTERM; kill_timeout covers its stop
+# (docs/container.md, Starting and stopping).
+kill_signal = "SIGTERM"
+kill_timeout = 30
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  # The port the Square listens on, the same as internal_port below (Fly's proxy and its check use that one).
+  PORT = "8080"
+  # Fly's proxy puts the visitor's address in Fly-Client-IP; the last X-Forwarded-For entry is the app's own address.
+  TS_CLIENT_IP_HEADER = "fly-client-ip"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Always on: the worker runs the Square's schedules, wakes agents and takes the recovery points.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    # The first start makes keys and databases; later starts take seconds.
+    grace_period = "60s"
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/healthz"
+
+[mounts]
+  source = "tensorsquare_data"
+  destination = "/data"
+  # Only used when the app's first deploy makes the volume. Recovery points are kept on it (docs/container.md).
+  initial_size = "3gb"
+  # No whole-disk snapshots (above): the recovery points are the backups.
+  scheduled_snapshots = false
+
+[[vm]]
+  memory = "1gb"
+
+# One Machine with a volume: rolling (canary and bluegreen can't be used with a volume). A deploy restarts it.
+[deploy]
+  strategy = "rolling"

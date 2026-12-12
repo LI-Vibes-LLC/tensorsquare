@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contact</title>
+  </head>
+  <body>
+    <!-- Example only: posts to this site's own relay (functions/api/contact.js), never to the Square directly. -->
+    <form method="post" action="/api/contact">
+      <p><label>Name <input name="name" autocomplete="name" /></label></p>
+      <p><label>Email <input name="email" type="email" autocomplete="email" /></label></p>
+      <p><label>Message <textarea name="message" required maxlength="8000"></textarea></label></p>
+      <!-- This attempt's id (a UUIDv7): see the script below and the README's limits. -->
+      <input type="hidden" name="submission_id" id="submission_id" />
+      <!-- Left empty by people; filled in by bots. -->
+      <p hidden><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></p>
+      <p><button type="submit">Send</button></p>
+      <p><small>What you send here is kept by us to answer you. See our privacy notice.</small></p>
+    </form>
+    <script>
+      // One id per attempt, kept in this tab: a reload, Back or a second press sends the same id, and the Square stores
+      // the first that arrives once. The relay's answer page ends the attempt (it clears the id); the next visit starts a
+      // new one. Without sessionStorage, nothing can end an attempt, so every send gets a new id (QC-b2-4): an old id is
+      // never reused for words that may differ.
+      function uuidv7() {
+        const b = crypto.getRandomValues(new Uint8Array(16));
+        let t = Date.now();
+        for (let i = 5; i >= 0; i--) {
+          b[i] = t % 256;
+          t = Math.floor(t / 256);
+        }
+        b[6] = (b[6] & 0x0f) | 0x70;
+        b[8] = (b[8] & 0x3f) | 0x80;
+        const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+        return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+      }
+      // The attempt's id, read again when the page is shown from the browser's cache and just before it is sent: after
+      // the answer page ended an attempt, a cached form gets a new id rather than the finished one.
+      function attempt() {
+        let id;
+        try {
+          id = sessionStorage.getItem('intake-id') || uuidv7();
+          sessionStorage.setItem('intake-id', id);
+        } catch {
+          id = uuidv7();
+        }
+        document.getElementById('submission_id').value = id;
+      }
+      attempt();
+      window.addEventListener('pageshow', attempt);
+      document.querySelector('form').addEventListener('submit', attempt);
+    </script>
+  </body>
+</html>

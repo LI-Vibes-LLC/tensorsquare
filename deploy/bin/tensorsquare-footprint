@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# The host's TensorSquare footprint (AC-S17, spec §14.4): each Square's three processes, their memory now (systemd's
+# MemoryCurrent: resident plus page cache charged to the unit) against the per-instance budget, and the total against
+# the beta's. Read-only; root or the tensorsquare user (it lists /srv/tensorsquare/config). --json for one JSON line.
+#   tensorsquare-footprint [--json]
+set -uo pipefail
+json=0
+[ "${1:-}" = "--json" ] && json=1
+# Idle budgets in MB (spec §14.4), compared with what each unit costs the host (its cgroup charge). RSS is shown too, but
+# it counts the shared Node binary in every process (about 50 MB each), so it overstates the cost per Square.
+declare -A budget=([square]=150 [bank]=250 [worker]=80)
+host_budget_mb=6144
+total=0
+rows=()
+for env in /srv/tensorsquare/config/*.env; do
+  [ -e "$env" ] || continue
+  h=$(basename "$env" .env)
+  [[ "$h" =~ ^[a-z][a-z0-9-]{1,30}$ ]] || continue
+  for part in square bank worker; do
+    case $part in square) unit="tensorsquare@$h" ;; bank) unit="tensorsquare-bank@$h" ;; worker) unit="tensorsquare-worker@$h" ;; esac
+    # A trial Square (TS_UNIT_PREFIX) runs under other unit names.
+    if [ -n "${TS_UNIT_PREFIX:-}" ] && [ "$(systemctl show -p ActiveState --value "${unit/tensorsquare/$TS_UNIT_PREFIX}")" = active ]; then unit="${unit/tensorsquare/$TS_UNIT_PREFIX}"; fi
+    state=$(systemctl show -p ActiveState --value "$unit" 2>/dev/null)
+    bytes=$(systemctl show -p MemoryCurrent --value "$unit" 2>/dev/null)
+    [[ "$bytes" =~ ^[0-9]+$ ]] || bytes=0
+    cpu=$(systemctl show -p CPUUsageNSec --value "$unit" 2>/dev/null)
+    [[ "$cpu" =~ ^[0-9]+$ ]] || cpu=0
+    mb=$((bytes / 1048576))
+    # And the main process's resident set (spec §14.4 is stated in RSS).
+    pid=$(systemctl show -p MainPID --value "$unit" 2>/dev/null)
+    rss=0
+    if [[ "$pid" =~ ^[1-9][0-9]*$ ]]; then rss=$(awk '/^VmRSS:/ { print int($2 / 1024) }' "/proc/$pid/status" 2>/dev/null || echo 0); fi
+    [[ "$rss" =~ ^[0-9]+$ ]] || rss=0
+    total=$((total + mb))
+    over=$([ "$mb" -gt "${budget[$part]}" ] && echo over || echo ok)
+    rows+=("$h $part $state $mb ${budget[$part]} $over $((cpu / 1000000000)) $rss")
+  done
+done
+# The host's shared services (spec §14.2, §14.4: the embedder about 500 MB), counted in the total.
+for svc in tensor-gateway:gateway:150 tensor-embed:embed:600 tensor-commons:commons:150; do
+  IFS=: read -r unit part b <<<"$svc"
+  [ "$(systemctl show -p LoadState --value "$unit.service" 2>/dev/null)" = loaded ] || continue
+  state=$(systemctl show -p ActiveState --value "$unit.service")
+  bytes=$(systemctl show -p MemoryCurrent --value "$unit.service"); [[ "$bytes" =~ ^[0-9]+$ ]] || bytes=0
+  cpu=$(systemctl show -p CPUUsageNSec --value "$unit.service"); [[ "$cpu" =~ ^[0-9]+$ ]] || cpu=0
+  pid=$(systemctl show -p MainPID --value "$unit.service"); rss=0
+  if [[ "$pid" =~ ^[1-9][0-9]*$ ]]; then rss=$(awk '/^VmRSS:/ { print int($2 / 1024) }' "/proc/$pid/status" 2>/dev/null || echo 0); fi
+  [[ "$rss" =~ ^[0-9]+$ ]] || rss=0
+  mb=$((bytes / 1048576)); total=$((total + mb))
+  rows+=("(host) $part $state $mb $b $([ "$mb" -gt "$b" ] && echo over || echo ok) $((cpu / 1000000000)) $rss")
+done
+if [ $json = 1 ]; then
+  printf '{"at":"%s","total_mb":%d,"host_budget_mb":%d,"units":[' "$(date -u +%FT%TZ)" "$total" "$host_budget_mb"
+  sep=''
+  for r in "${rows[@]}"; do
+    read -r h part state mb b over cpu rss <<<"$r"
+    printf '%s{"handle":"%s","process":"%s","state":"%s","mb":%d,"rss_mb":%d,"budget_mb":%d,"within":%s,"cpu_s":%d}' "$sep" "$h" "$part" "$state" "$mb" "$rss" "$b" "$([ "$over" = ok ] && echo true || echo false)" "$cpu"
+    sep=','
+  done
+  echo ']}'
+  exit 0
+fi
+printf '%-16s %-7s %-10s %8s %8s %8s %6s %8s\n' SQUARE PROCESS STATE MB RSS_MB BUDGET "" CPU_S
+for r in "${rows[@]}"; do
+  read -r h part state mb b over cpu rss <<<"$r"
+  printf '%-16s %-7s %-10s %8d %8d %8d %6s %8d\n' "$h" "$part" "$state" "$mb" "$rss" "$b" "$([ "$over" = ok ] && echo '' || echo OVER)" "$cpu"
+done
+echo "Total: ${total} MB (beta of 10, with the host's shared services: under ${host_budget_mb} MB, spec §14.4)."

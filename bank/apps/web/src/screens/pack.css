@@ -1,0 +1,239 @@
+/* Ask → Context pack. */
+
+.ask-mode-tabs .tabs {
+  margin-bottom: 18px;
+}
+.pack-form textarea {
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.pack-options {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1.2fr);
+  gap: 12px;
+  margin-top: 6px;
+}
+.pack-options .field {
+  margin-bottom: 8px;
+}
+.pack-options input,
+.pack-options select {
+  width: 100%;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  font-size: 13px;
+}
+
+.pack-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 22px;
+  align-items: start;
+}
+.pack-main > .section-label:first-child {
+  margin-top: 0;
+}
+.pack-side {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pack-side .card + .card {
+  margin-top: 0;
+}
+.pack-side h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pack-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pack-task {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.pack-sub {
+  margin-top: -6px;
+}
+.pack-budget {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.pack-budget-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.pack-budget .meter {
+  margin-top: 0;
+}
+.pack-budget .meter > span {
+  border-radius: 4px;
+  transition: width 0.3s ease-out;
+}
+.pack-text pre {
+  max-height: 320px;
+  overflow: auto;
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  user-select: text;
+}
+.pack-text summary {
+  cursor: pointer;
+}
+
+.pack-notice {
+  border-color: color-mix(in srgb, var(--info) 35%, var(--border));
+  background: color-mix(in srgb, var(--info) 6%, var(--panel));
+}
+.pack-notice h3 {
+  color: var(--info);
+}
+.pack-notice p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.pack-collection ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pack-collection li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 13px;
+}
+.pack-collection li:last-child {
+  border-bottom: 0;
+}
+.pack-collection-note {
+  margin: 8px 0 0;
+}
+
+.pack-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pack-item {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+.pack-item-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pack-item-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--text);
+}
+.pack-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 8px 0 0 32px;
+}
+.pack-cite {
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+.pack-excerpt {
+  margin: 10px 0 0 32px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.pack-excerpt.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pack-item-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 0 32px;
+}
+.pack-item-foot:empty {
+  display: none;
+}
+.pack-fresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.pack-fresh.unknown {
+  color: var(--muted);
+  font-style: italic;
+}
+.pack-fresh-bar {
+  position: relative;
+  width: 34px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+.pack-fresh-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--tone);
+}
+.pack-omitted {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
+@media (max-width: 1100px) {
+  .pack-layout {
+    grid-template-columns: 1fr;
+  }
+  .pack-side {
+    position: static;
+  }
+}
+@media (max-width: 700px) {
+  .pack-options {
+    grid-template-columns: 1fr;
+  }
+}

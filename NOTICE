@@ -1,0 +1,16 @@
+TensorSquare
+Copyright 2026 LI Vibes LLC
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use these files except in compliance with
+the License. A copy of the License is in the file LICENSE.
+
+This product includes TensorBank, in bank/: a fork kept as a git subtree of the TensorBank project, by the same
+copyright holder, under the same License (its changes are recorded in docs/fork-ledger.md).
+
+Third-party packages are listed with their versions in pnpm-lock.yaml (the workspace), deploy/railway/package-lock.json
+(the Railway tooling) and bank/collectors/claudecode/go.mod with go.sum (the Go collector); each is under its own
+licence.
+
+No built binaries are published. Anyone who distributes a built TensorBank collector (bank/packaging/unix/build.sh)
+must include with it the licence texts and notices of the Go modules compiled into it (listed in
+bank/collectors/claudecode/go.sum) and of the Go standard library.

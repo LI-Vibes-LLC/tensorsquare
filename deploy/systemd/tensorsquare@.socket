@@ -1,0 +1,11 @@
+# One Square's port, held by systemd (QC35-1): bound while the square process stops and restarts, so no other process
+# on this host (another Square among them) can take it and receive what is meant for this one. Its address and name
+# (FileDescriptorName=<port>) come from the drop-in deploy/install.sh writes for each Square.
+[Unit]
+Description=TensorSquare %i: its port
+
+[Socket]
+Service=%p@%i.service
+
+[Install]
+WantedBy=sockets.target

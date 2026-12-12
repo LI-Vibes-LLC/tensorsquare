@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo TensorBank is connected. Before substantial work on this project, run /tensorbank:brief to load where it stands, and save decisions worth keeping with /tensorbank:save."
+          }
+        ]
+      }
+    ]
+  }
+}

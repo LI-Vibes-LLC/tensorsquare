@@ -1,0 +1,19 @@
+{
+  "product": "TensorHall",
+  "edition": "proposed v1",
+  "date": "2026-11-16",
+  "colors": {
+    "dark_background": "#0B0D10",
+    "on_dark_brand": "#24BAFF",
+    "on_light_brand": "#1256BE",
+    "light_ink": "#0B0D10",
+    "on_dark_text": "#F4F8FD",
+    "muted_on_dark": "#A7B5C9"
+  },
+  "wordmark_typeface": "Segoe UI Semibold; supplied wordmarks contain paths, not live type",
+  "mark": "Architectural H formed by inward-facing brackets and a central bridge",
+  "ui_minimum_px": 16,
+  "texture_minimum_px": 96,
+  "clearspace": "At least one pillar width (10 of 64 design units) around the visible mark",
+  "product_scope": "Branding proposal from the supplied status spec; sample layouts do not claim a shipped Hall tab or unimplemented capabilities."
+}

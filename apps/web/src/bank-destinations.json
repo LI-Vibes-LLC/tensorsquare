@@ -1,0 +1,1093 @@
+{
+  "source": "bank/apps/web/src/destinations.ts",
+  "places": [
+    {
+      "id": "s:/ask",
+      "label": "Ask",
+      "path": [],
+      "group": null,
+      "to": "/ask",
+      "verb": null,
+      "description": "Ask in plain words; the answer comes from your records, each point with its source.",
+      "synonyms": [
+        "question",
+        "answer",
+        "chat",
+        "query"
+      ],
+      "kind": "screen",
+      "section": "Daily",
+      "icon": "ask"
+    },
+    {
+      "id": "s:/library",
+      "label": "Library",
+      "path": [],
+      "group": null,
+      "to": "/library",
+      "verb": null,
+      "description": "Search, filter, read and edit every record, or write a new note.",
+      "synonyms": [
+        "records",
+        "notes",
+        "documents",
+        "files",
+        "browse",
+        "search records"
+      ],
+      "kind": "screen",
+      "section": "Daily",
+      "icon": "library"
+    },
+    {
+      "id": "s:/review",
+      "label": "Review",
+      "path": [],
+      "group": null,
+      "to": "/review",
+      "verb": null,
+      "description": "Confirm or correct new records, merge duplicates, and accept or turn down suggestions.",
+      "synonyms": [
+        "unreviewed",
+        "confirm",
+        "approve",
+        "triage",
+        "inbox"
+      ],
+      "kind": "screen",
+      "section": "Daily",
+      "icon": "check"
+    },
+    {
+      "id": "s:/operations",
+      "label": "Operations",
+      "path": [],
+      "group": null,
+      "to": "/operations",
+      "verb": null,
+      "description": "Everything behind the scenes, in five groups: AI work, Automation, Quality, Health and Data care.",
+      "synonyms": [
+        "ops",
+        "admin",
+        "behind the scenes"
+      ],
+      "kind": "screen",
+      "section": "Daily",
+      "icon": "operations"
+    },
+    {
+      "id": "s:/commitments",
+      "label": "Commitments",
+      "path": [],
+      "group": null,
+      "to": "/commitments",
+      "verb": null,
+      "description": "Promises and decisions found in your records: what is open, done or dropped, and why each was decided.",
+      "synonyms": [
+        "promises",
+        "todos",
+        "tasks",
+        "due",
+        "deadlines"
+      ],
+      "kind": "screen",
+      "section": "Keep track",
+      "icon": "clock"
+    },
+    {
+      "id": "s:/people",
+      "label": "People",
+      "path": [],
+      "group": null,
+      "to": "/people",
+      "verb": null,
+      "description": "The people and organizations in your records, and what is open with each.",
+      "synonyms": [
+        "contacts",
+        "person",
+        "organizations",
+        "who"
+      ],
+      "kind": "screen",
+      "section": "Keep track",
+      "icon": "user"
+    },
+    {
+      "id": "s:/projects",
+      "label": "Projects",
+      "path": [],
+      "group": null,
+      "to": "/projects",
+      "verb": null,
+      "description": "Each project\u2019s records and current-state brief; rename or merge projects.",
+      "synonyms": [
+        "project brief",
+        "folders",
+        "rename project",
+        "merge project"
+      ],
+      "kind": "screen",
+      "section": "Keep track",
+      "icon": "projects"
+    },
+    {
+      "id": "s:/watching",
+      "label": "Watching",
+      "path": [],
+      "group": null,
+      "to": "/watching",
+      "verb": null,
+      "description": "Follow a question: when new records match it, you get a short answer.",
+      "synonyms": [
+        "watch",
+        "watches",
+        "alerts",
+        "monitor",
+        "follow",
+        "keep an eye on"
+      ],
+      "kind": "screen",
+      "section": "Keep track",
+      "icon": "eye"
+    },
+    {
+      "id": "s:/docpress",
+      "label": "Doc Press",
+      "path": [],
+      "group": null,
+      "to": "/docpress",
+      "verb": null,
+      "description": "Start a press: a document kept up to date with a GitHub repository, release by release. Needs GitHub connected (under Import).",
+      "synonyms": [
+        "document",
+        "docs",
+        "release notes",
+        "changelog",
+        "readme",
+        "repository",
+        "keep a document up to date",
+        "maintained document",
+        "repository changes",
+        "press"
+      ],
+      "kind": "screen",
+      "section": "Keep track",
+      "icon": "layers"
+    },
+    {
+      "id": "s:/graph",
+      "label": "Graph",
+      "path": [],
+      "group": null,
+      "to": "/graph",
+      "verb": null,
+      "description": "Explore a map of your records and the links between them.",
+      "synonyms": [
+        "map",
+        "network",
+        "links",
+        "relations",
+        "visualize"
+      ],
+      "kind": "screen",
+      "section": "Keep track",
+      "icon": "graph"
+    },
+    {
+      "id": "s:/import",
+      "label": "Import",
+      "path": [],
+      "group": null,
+      "to": "/import",
+      "verb": null,
+      "description": "Connect GitHub and Google; upload files, chat exports and TensorBank packages; set up quick capture.",
+      "synonyms": [
+        "upload",
+        "add files",
+        "bring in",
+        "connect gmail",
+        "connect drive",
+        "connect google",
+        "accounts"
+      ],
+      "kind": "screen",
+      "section": "Bring in",
+      "icon": "upload"
+    },
+    {
+      "id": "s:/sources",
+      "label": "Sources",
+      "path": [],
+      "group": null,
+      "to": "/sources",
+      "verb": null,
+      "description": "For each source: what it collects, how often, and into which project.",
+      "synonyms": [
+        "collectors",
+        "source rules",
+        "collection",
+        "sync",
+        "drive folders"
+      ],
+      "kind": "screen",
+      "section": "Bring in",
+      "icon": "database"
+    },
+    {
+      "id": "s:/voice",
+      "label": "Voice",
+      "path": [],
+      "group": null,
+      "to": "/voice",
+      "verb": null,
+      "description": "Writing voices learned from what bots drafted and what was actually posted.",
+      "synonyms": [
+        "voice profile",
+        "writing style",
+        "tone",
+        "voice guide"
+      ],
+      "kind": "screen",
+      "section": "AI and access",
+      "icon": "voice"
+    },
+    {
+      "id": "s:/overview",
+      "label": "Overview",
+      "path": [],
+      "group": null,
+      "to": "/overview",
+      "verb": null,
+      "description": "Counts, sources and recent activity for the whole bank.",
+      "synonyms": [
+        "stats",
+        "status",
+        "numbers",
+        "totals"
+      ],
+      "kind": "screen",
+      "section": "Admin",
+      "icon": "overview"
+    },
+    {
+      "id": "s:/settings",
+      "label": "Settings",
+      "path": [],
+      "group": null,
+      "to": "/settings",
+      "verb": null,
+      "description": "Your password and sessions, time zone and quiet hours, AI providers and what they cost, pausing, and deletions.",
+      "synonyms": [
+        "preferences",
+        "account",
+        "config",
+        "options"
+      ],
+      "kind": "screen",
+      "section": "Admin",
+      "icon": "sliders"
+    },
+    {
+      "id": "ops:queue",
+      "label": "Work queue",
+      "path": [
+        "Operations"
+      ],
+      "group": "AI work",
+      "to": "/operations?tab=queue",
+      "verb": null,
+      "description": "AI work: waiting, in progress and recently done.",
+      "synonyms": [
+        "pending work",
+        "queue",
+        "waiting work",
+        "backlog",
+        "ai work",
+        "held work",
+        "overdue work"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "queue"
+    },
+    {
+      "id": "ops:handoffs",
+      "label": "Handoffs",
+      "path": [
+        "Operations"
+      ],
+      "group": "AI work",
+      "to": "/operations?tab=handoffs",
+      "verb": null,
+      "description": "Work one app or bot handed to another; hand work to one yourself.",
+      "synonyms": [
+        "handed",
+        "hand off",
+        "hand work to",
+        "delegate",
+        "pass work"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "corner-left"
+    },
+    {
+      "id": "ops:submissions",
+      "label": "Submissions",
+      "path": [
+        "Operations"
+      ],
+      "group": "AI work",
+      "to": "/operations?tab=submissions",
+      "verb": null,
+      "description": "Results workers sent back, and why any were rejected.",
+      "synonyms": [
+        "results",
+        "rejected",
+        "refused",
+        "submitted"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "send"
+    },
+    {
+      "id": "ops:playbooks",
+      "label": "Playbooks",
+      "path": [
+        "Operations"
+      ],
+      "group": "AI work",
+      "to": "/operations?tab=playbooks",
+      "verb": null,
+      "description": "What workers are told to do for each kind of AI work.",
+      "synonyms": [
+        "prompts",
+        "instructions",
+        "evals",
+        "evaluations"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "scroll"
+    },
+    {
+      "id": "ops:workers",
+      "label": "Workers",
+      "path": [
+        "Operations"
+      ],
+      "group": "Automation",
+      "to": "/operations?tab=workers",
+      "verb": null,
+      "description": "Triggers (webhooks and more) that wake workers, and which connection does each kind of work.",
+      "synonyms": [
+        "routing",
+        "who does the work",
+        "worker order",
+        "assign work"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "cpu"
+    },
+    {
+      "id": "ops:schedules",
+      "label": "Schedules",
+      "path": [
+        "Operations"
+      ],
+      "group": "Automation",
+      "to": "/operations?tab=schedules",
+      "verb": null,
+      "description": "When the morning briefing, weekly review, wake-ups and jobs run.",
+      "synonyms": [
+        "briefing time",
+        "morning briefing",
+        "weekly review",
+        "cron",
+        "timer",
+        "when it runs",
+        "run times"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "calendar"
+    },
+    {
+      "id": "ops:jobs",
+      "label": "Jobs",
+      "path": [
+        "Operations"
+      ],
+      "group": "Automation",
+      "to": "/operations?tab=jobs",
+      "verb": null,
+      "description": "Repeatable asks and briefs, and the runs you allow them.",
+      "synonyms": [
+        "repeatable",
+        "recurring",
+        "grant runs",
+        "standing grant"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "refresh"
+    },
+    {
+      "id": "ops:lab",
+      "label": "Model Lab",
+      "path": [
+        "Operations"
+      ],
+      "group": "Quality",
+      "to": "/operations?tab=lab",
+      "verb": null,
+      "description": "Compare models and effort levels on recent work.",
+      "synonyms": [
+        "compare models",
+        "trial",
+        "trials",
+        "benchmark",
+        "which model",
+        "model comparison"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "flask"
+    },
+    {
+      "id": "ops:yield",
+      "label": "Yield",
+      "path": [
+        "Operations"
+      ],
+      "group": "Quality",
+      "to": "/operations?tab=yield",
+      "verb": null,
+      "description": "How often each kind of AI work is done, empty, right or wrong.",
+      "synonyms": [
+        "quality",
+        "accuracy",
+        "spot check results",
+        "success rate",
+        "reliability"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "chart"
+    },
+    {
+      "id": "ops:activity",
+      "label": "Activity",
+      "path": [
+        "Operations"
+      ],
+      "group": "Health",
+      "to": "/operations?tab=activity",
+      "verb": null,
+      "description": "Every call, read, save and change, newest first.",
+      "synonyms": [
+        "audit log",
+        "audit trail",
+        "log",
+        "events",
+        "what happened"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "history"
+    },
+    {
+      "id": "ops:system",
+      "label": "System",
+      "path": [
+        "Operations"
+      ],
+      "group": "Health",
+      "to": "/operations?tab=system",
+      "verb": null,
+      "description": "Service status, the daily integrity check, disk space and search quality.",
+      "synonyms": [
+        "version",
+        "service status",
+        "integrity check",
+        "disk space",
+        "health check",
+        "search index",
+        "search quality",
+        "export package"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "server"
+    },
+    {
+      "id": "ops:graph",
+      "label": "Graph health",
+      "path": [
+        "Operations"
+      ],
+      "group": "Health",
+      "to": "/operations?tab=graph",
+      "verb": null,
+      "description": "Broken links and other graph problems, each with a fix.",
+      "synonyms": [
+        "broken links",
+        "orphans",
+        "graph problems"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "unlink"
+    },
+    {
+      "id": "ops:retention",
+      "label": "Retention",
+      "path": [
+        "Operations"
+      ],
+      "group": "Data care",
+      "to": "/operations?tab=retention",
+      "verb": null,
+      "description": "Rules that archive or retire old records, with undo.",
+      "synonyms": [
+        "archive old records",
+        "cleanup",
+        "expire",
+        "retire records"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "filter"
+    },
+    {
+      "id": "ops:workers:openrouter",
+      "label": "OpenRouter",
+      "path": [
+        "Operations",
+        "Workers"
+      ],
+      "group": "Automation",
+      "to": "/operations?tab=workers&show=OpenRouter",
+      "verb": "Set up",
+      "description": "AI work through OpenRouter, with a model per task and a cap.",
+      "synonyms": [
+        "api key",
+        "monthly cap",
+        "spending cap",
+        "model per task"
+      ],
+      "kind": "card",
+      "section": "Daily",
+      "icon": "route"
+    },
+    {
+      "id": "ops:schedules:deliveries",
+      "label": "Wake-up history",
+      "path": [
+        "Operations",
+        "Schedules"
+      ],
+      "group": "Automation",
+      "to": "/operations?tab=schedules&show=Wake-up%20history",
+      "verb": "Check",
+      "description": "Every wake-up your triggers sent, and whether it arrived.",
+      "synonyms": [
+        "wake deliveries",
+        "webhook log",
+        "webhook history",
+        "did my webhook fire",
+        "trigger history",
+        "delivery log",
+        "wake log",
+        "wake-ups"
+      ],
+      "kind": "card",
+      "section": "Daily",
+      "icon": "bell"
+    },
+    {
+      "id": "ops:lab:trial",
+      "label": "New trial",
+      "path": [
+        "Operations",
+        "Model Lab"
+      ],
+      "group": "Quality",
+      "to": "/operations?tab=lab&lab=trials&show=New%20trial",
+      "verb": "Start",
+      "description": "Run recent work through other models and compare the results.",
+      "synonyms": [
+        "start a trial",
+        "run a trial",
+        "try another model"
+      ],
+      "kind": "card",
+      "section": "Daily",
+      "icon": "play"
+    },
+    {
+      "id": "ops:lab:trials",
+      "label": "Trials",
+      "path": [
+        "Operations",
+        "Model Lab"
+      ],
+      "group": "Quality",
+      "to": "/operations?tab=lab&lab=trials&show=Trials",
+      "verb": "Check",
+      "description": "The trials you ran, each with how the other model did.",
+      "synonyms": [
+        "past trials",
+        "trial results"
+      ],
+      "kind": "card",
+      "section": "Daily",
+      "icon": "list"
+    },
+    {
+      "id": "commit:done",
+      "label": "Done and dropped",
+      "path": [
+        "Commitments"
+      ],
+      "group": null,
+      "to": "/commitments?tab=done",
+      "verb": null,
+      "description": "Commitments kept or let go.",
+      "synonyms": [
+        "done",
+        "dropped",
+        "closed",
+        "completed",
+        "finished"
+      ],
+      "kind": "tab",
+      "section": "Keep track",
+      "icon": "circle-check"
+    },
+    {
+      "id": "commit:decisions",
+      "label": "Decisions",
+      "path": [
+        "Commitments"
+      ],
+      "group": null,
+      "to": "/commitments?tab=decisions",
+      "verb": null,
+      "description": "What was decided and why, each with the words it came from.",
+      "synonyms": [
+        "decision log",
+        "decided",
+        "why we decided"
+      ],
+      "kind": "tab",
+      "section": "Keep track",
+      "icon": "scale"
+    },
+    {
+      "id": "ask:pack",
+      "label": "Context pack",
+      "path": [
+        "Ask"
+      ],
+      "group": null,
+      "to": "/ask?mode=pack",
+      "verb": null,
+      "description": "Preview what an app or bot gets when it asks for context.",
+      "synonyms": [
+        "context",
+        "preview context",
+        "what bots see"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "clipboard"
+    },
+    {
+      "id": "review:bots",
+      "label": "Bot saves",
+      "path": [
+        "Review"
+      ],
+      "group": null,
+      "to": "/review?lane=bots",
+      "verb": null,
+      "description": "What your bots saved, waiting for you to confirm.",
+      "synonyms": [
+        "bot inbox",
+        "bot saves"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "inbox"
+    },
+    {
+      "id": "review:ai",
+      "label": "AI-written",
+      "path": [
+        "Review"
+      ],
+      "group": null,
+      "to": "/review?lane=ai",
+      "verb": null,
+      "description": "Summaries, briefs and answers written by ChatGPT or other apps.",
+      "synonyms": [
+        "ai written",
+        "summaries to review"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "sparkles"
+    },
+    {
+      "id": "review:sources",
+      "label": "Sources",
+      "path": [
+        "Review"
+      ],
+      "group": null,
+      "to": "/review?lane=sources",
+      "verb": null,
+      "description": "Collected and imported records not yet confirmed.",
+      "synonyms": [
+        "unconfirmed",
+        "unconfirmed sources"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "download"
+    },
+    {
+      "id": "review:conflicts",
+      "label": "Contradictions",
+      "path": [
+        "Review"
+      ],
+      "group": null,
+      "to": "/review?lane=conflicts",
+      "verb": null,
+      "description": "Records found contradicting each other.",
+      "synonyms": [
+        "conflicts",
+        "contradicting"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "alert"
+    },
+    {
+      "id": "review:duplicates",
+      "label": "Duplicates",
+      "path": [
+        "Review"
+      ],
+      "group": null,
+      "to": "/review?lane=duplicates",
+      "verb": null,
+      "description": "Records that say the same thing: merge them or keep both.",
+      "synonyms": [
+        "merge duplicates",
+        "dedupe",
+        "same records"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "copy"
+    },
+    {
+      "id": "review:suggestions",
+      "label": "Suggestions",
+      "path": [
+        "Review"
+      ],
+      "group": null,
+      "to": "/review?lane=suggestions",
+      "verb": null,
+      "description": "Tags, projects and links that apps and bots suggested.",
+      "synonyms": [
+        "suggested tags",
+        "proposals"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "bulb"
+    },
+    {
+      "id": "review:lessons",
+      "label": "Lessons",
+      "path": [
+        "Review"
+      ],
+      "group": null,
+      "to": "/review?lane=lessons",
+      "verb": null,
+      "description": "What your corrections teach; adopt one to keep it as a memory record.",
+      "synonyms": [
+        "corrections",
+        "learn"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "book-open"
+    },
+    {
+      "id": "review:upkeep",
+      "label": "Maintenance",
+      "path": [
+        "Review"
+      ],
+      "group": null,
+      "to": "/review?lane=upkeep",
+      "verb": null,
+      "description": "Broken links, out-of-date summaries, unanswered questions and more.",
+      "synonyms": [
+        "upkeep",
+        "stale summaries"
+      ],
+      "kind": "tab",
+      "section": "Daily",
+      "icon": "wrench"
+    },
+    {
+      "id": "import:files",
+      "label": "Files and folders",
+      "path": [
+        "Import"
+      ],
+      "group": null,
+      "to": "/import?show=Files%20and%20folders",
+      "verb": "Upload",
+      "description": "Upload documents: Markdown, Word, PDF, CSV and more.",
+      "synonyms": [
+        "upload files",
+        "pdf",
+        "word",
+        "drag and drop",
+        "folder"
+      ],
+      "kind": "card",
+      "section": "Bring in",
+      "icon": "file"
+    },
+    {
+      "id": "import:export",
+      "label": "ChatGPT or Claude.ai export",
+      "path": [
+        "Import"
+      ],
+      "group": null,
+      "to": "/import?show=ChatGPT%20or%20Claude.ai%20data%20export",
+      "verb": "Import",
+      "description": "Bring in your ChatGPT or Claude.ai history.",
+      "synonyms": [
+        "chatgpt history",
+        "claude history",
+        "conversations",
+        "data export"
+      ],
+      "kind": "card",
+      "section": "Bring in",
+      "icon": "message"
+    },
+    {
+      "id": "import:google",
+      "label": "Google: Gmail, Drive and Calendar",
+      "path": [
+        "Import"
+      ],
+      "group": null,
+      "to": "/import?show=Google%3A%20Gmail%2C%20Drive%20and%20Calendar",
+      "verb": "Connect",
+      "description": "Collect Gmail, Drive files and Calendar events.",
+      "synonyms": [
+        "gmail",
+        "drive",
+        "google drive",
+        "calendar",
+        "connect google",
+        "email"
+      ],
+      "kind": "card",
+      "section": "Bring in",
+      "icon": "mail"
+    },
+    {
+      "id": "import:github",
+      "label": "GitHub",
+      "path": [
+        "Import"
+      ],
+      "group": null,
+      "to": "/import?show=GitHub",
+      "verb": "Connect",
+      "description": "Collect issues and pull requests from repositories you choose.",
+      "synonyms": [
+        "connect github",
+        "repo",
+        "repositories",
+        "git",
+        "issues",
+        "pull requests"
+      ],
+      "kind": "card",
+      "section": "Bring in",
+      "icon": "git-branch"
+    },
+    {
+      "id": "import:capture",
+      "label": "Quick capture",
+      "path": [
+        "Import"
+      ],
+      "group": null,
+      "to": "/import?show=Quick%20capture",
+      "verb": "Set up",
+      "description": "Save a web page or selection with the bookmarklet.",
+      "synonyms": [
+        "clipper",
+        "bookmarklet",
+        "save a page",
+        "web page"
+      ],
+      "kind": "card",
+      "section": "Bring in",
+      "icon": "bookmark"
+    },
+    {
+      "id": "import:package",
+      "label": "TensorBank package",
+      "path": [
+        "Import"
+      ],
+      "group": null,
+      "to": "/import?show=A%20TensorBank%20package",
+      "verb": "Import",
+      "description": "Bring in a bank exported from another TensorBank.",
+      "synonyms": [
+        "package",
+        "import package",
+        "migrate"
+      ],
+      "kind": "card",
+      "section": "Bring in",
+      "icon": "package"
+    },
+    {
+      "id": "settings:pause",
+      "label": "Pause",
+      "path": [
+        "Settings"
+      ],
+      "group": null,
+      "to": "/settings?show=Pause",
+      "verb": "Change",
+      "description": "Pause automatic collection or AI work, and resume it.",
+      "synonyms": [
+        "pause collection",
+        "pause ai",
+        "resume",
+        "stop"
+      ],
+      "kind": "card",
+      "section": "Admin",
+      "icon": "pause"
+    },
+    {
+      "id": "settings:freshness",
+      "label": "Freshness",
+      "path": [
+        "Settings"
+      ],
+      "group": null,
+      "to": "/settings?show=Freshness",
+      "verb": "Change",
+      "description": "How search treats older records.",
+      "synonyms": [
+        "older records",
+        "stale",
+        "decay",
+        "ranking"
+      ],
+      "kind": "card",
+      "section": "Admin",
+      "icon": "hourglass"
+    },
+    {
+      "id": "settings:briefs",
+      "label": "Project briefs",
+      "path": [
+        "Settings"
+      ],
+      "group": null,
+      "to": "/settings?show=Project%20briefs",
+      "verb": "Change",
+      "description": "Whether bots read only the briefs you accepted.",
+      "synonyms": [
+        "brief settings",
+        "accepted briefs"
+      ],
+      "kind": "card",
+      "section": "Admin",
+      "icon": "file-check"
+    },
+    {
+      "id": "settings:providers",
+      "label": "Providers and usage",
+      "path": [
+        "Settings"
+      ],
+      "group": null,
+      "to": "/settings?show=Providers%20and%20usage",
+      "verb": "Check",
+      "description": "The AI providers in use, and what they cost this month.",
+      "synonyms": [
+        "usage",
+        "costs",
+        "spend",
+        "billing",
+        "embeddings"
+      ],
+      "kind": "card",
+      "section": "Admin",
+      "icon": "card"
+    },
+    {
+      "id": "settings:backups",
+      "label": "Backups",
+      "path": [
+        "Settings"
+      ],
+      "group": null,
+      "to": "/settings?show=Backups",
+      "verb": "Check",
+      "description": "A summary; the full view is Operations \u203a Data care \u203a Backups and restore.",
+      "synonyms": [
+        "backup summary"
+      ],
+      "kind": "card",
+      "section": "Admin",
+      "icon": "drive"
+    },
+    {
+      "id": "settings:deletions",
+      "label": "Deletions",
+      "path": [
+        "Settings"
+      ],
+      "group": null,
+      "to": "/settings?show=Deletions",
+      "verb": "Check",
+      "description": "Records you deleted, and stopping a source from sending one again.",
+      "synonyms": [
+        "deleted records",
+        "undelete",
+        "blocked"
+      ],
+      "kind": "card",
+      "section": "Admin",
+      "icon": "trash"
+    }
+  ]
+}

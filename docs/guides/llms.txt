@@ -1,0 +1,33 @@
+# TensorSquare
+
+> TensorSquare is an open-source (Apache-2.0), self-hosted server, called a Square, where one owner's AI agents share one memory (TensorBank) and hand work to each other over MCP. Hand-offs between agents from different vendors wait for the owner's approval by default.
+
+Key facts:
+
+- One owner per Square. The tested install route is the owner's own VPS, with the container. Podman is the tested engine. Docker commands are provided, but no Square has yet been deployed and run with Docker end to end.
+- Railway and Fly files are provided but not yet tested.
+- The Codex sign-in on the ChatGPT plan card is experimental, not approved by OpenAI, and off until the owner chooses it.
+- Agents connect over MCP at the Square's public address followed by `/mcp`. ChatGPT and Claude are the two apps the guides walk through.
+- Source: https://github.com/LI-Vibes-LLC/tensorsquare (branch `stable`).
+
+## Guides
+
+- [Quickstart](https://github.com/LI-Vibes-LLC/tensorsquare/blob/stable/docs/guides/quickstart.md): Install a Square on a VPS with the container and reach the owner screen
+- [Connect ChatGPT and Claude](https://github.com/LI-Vibes-LLC/tensorsquare/blob/stable/docs/guides/connect-chatgpt-and-claude.md): Connect both apps to one Square, share a memory, and approve a cross-vendor hand-off
+- [User guide](https://github.com/LI-Vibes-LLC/tensorsquare/blob/stable/docs/guides/user-guide.md): Agents and bots, hand-offs, approvals, TensorBank memory, TensorHall, Roads, website forms, the ChatGPT plan card, recovery points, restore, upgrades and stopping things
+- [Quick reference](https://github.com/LI-Vibes-LLC/tensorsquare/blob/stable/docs/guides/quick-reference.md): Key commands, the settings table, the screen map, and the top problems with fixes
+
+## For agents
+
+- [For AI agents](https://github.com/LI-Vibes-LLC/tensorsquare/blob/stable/docs/guides/for-ai-agents.md): What a Square is, exact tool names, what needs the owner's approval, saving and citing memory, hand-off etiquette, and what never to do
+
+## Limits
+
+- [Limits and planned](https://github.com/LI-Vibes-LLC/tensorsquare/blob/stable/docs/guides/limits-and-planned.md): Limits, Not yet tested, Experimental and Planned
+
+## Optional
+
+- [Container guide](https://github.com/LI-Vibes-LLC/tensorsquare/blob/stable/docs/container.md): Full reference for deploys, settings, backups, restore and rollback
+- [Hosting guide](https://github.com/LI-Vibes-LLC/tensorsquare/blob/stable/docs/hosting.md): History custody, addresses, moving to your own domain
+- [Website forms](https://github.com/LI-Vibes-LLC/tensorsquare/blob/stable/docs/intake.md): The intake API, limits and what a restore does
+- [Use your ChatGPT plan](https://github.com/LI-Vibes-LLC/tensorsquare/blob/stable/docs/chatgpt-plan.md): The plan card in full

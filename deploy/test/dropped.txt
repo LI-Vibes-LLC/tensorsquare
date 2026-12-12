@@ -1,0 +1,5 @@
+# Checks a drill no longer runs, each with its reason (drill_names in drill-lib.sh). One per line: <name> <reason>.
+# The earlier drills (sentence-named) became deploy/test/container-drill.sh with stable names; every one of their
+# checks is in it under a new name, none dropped.
+# a3-qc2 (class R5, no resume): the two "interrupted after moved" checks became "stopped while placing" (a new volume),
+# and "resumed starts healthy" became "rerun after a stop starts healthy"; they are renamed, not dropped.

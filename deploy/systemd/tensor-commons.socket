@@ -1,0 +1,11 @@
+# The commons port, held by systemd (QC35-1): no other process can take it while the commons restarts.
+[Unit]
+Description=TensorSquare commons port
+
+[Socket]
+ListenStream=127.0.0.1:7402
+FileDescriptorName=7402
+Service=tensor-commons.service
+
+[Install]
+WantedBy=sockets.target

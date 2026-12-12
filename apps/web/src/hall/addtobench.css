@@ -1,0 +1,14 @@
+/* TensorHall's controls on the Square's own pages (H4): loaded with the Square's main bundle, so kept tiny. */
+.hall-thread-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.hall-mark-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 12px;
+}

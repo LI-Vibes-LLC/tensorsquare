@@ -1,0 +1,514 @@
+/* TensorSquare mode (the fork, docs/fork-ledger.md): the Square's apps, first in the top bar, drawn as the Square's own
+   top bar draws them (packages/ui square.css .module-switch). Only rendered inside a Square. */
+
+.module-switch {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  margin-right: 8px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+}
+.module-switch-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  padding: 0 11px 0 9px;
+  border-radius: 6px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 550;
+  text-decoration: none;
+}
+.module-switch-item:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.module-switch-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.module-switch-item[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.module-switch .module-mark,
+.module-switch .logo {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: var(--brand);
+}
+/* On a phone each app keeps its whole name, as the Square's own top bar writes them (packages/ui nav.css): in compact
+   type, the marks and padding tighter. The Bank's own mark and the account chip make room for them: the switch already
+   says which app this is, and the Menu who is signed in. */
+@media (max-width: 900px) {
+  .module-switch {
+    gap: 1px;
+    padding: 2px;
+    margin-right: 6px;
+  }
+  .module-switch-item {
+    min-height: 36px;
+    gap: 4px;
+    padding: 0 6px 0 5px;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .module-switch .module-mark,
+  .module-switch .logo {
+    width: 13px;
+    height: 13px;
+  }
+  .topbar:has(> .module-switch) > .rail-top,
+  .topbar:has(> .module-switch) > .user-chip {
+    display: none;
+  }
+  /* Three apps (the Square has TensorHall on): each keeps its whole name, the padding round them tighter so they fit
+     beside search and the theme at 390px. */
+  .module-switch[data-apps='3'] {
+    margin-right: 2px;
+  }
+  .module-switch[data-apps='3'] .module-switch-item {
+    gap: 3px;
+    padding: 0 3px 0 3px;
+  }
+}
+
+/* TensorBank's place on a Square without TensorBank (SquareNoBank, QC79-4): the apps' switch over a short page. */
+.square-nobank {
+  min-height: 100%;
+  background: var(--bg);
+}
+.square-nobank-main {
+  max-width: 620px;
+  padding: 32px 24px;
+}
+.square-nobank-main h1 {
+  margin: 0 0 6px;
+}
+.square-nobank-main p {
+  margin: 0 0 12px;
+  line-height: 1.55;
+}
+.square-nobank-main .btn {
+  margin-top: 6px;
+}
+
+/* Agents inside a Square, on a phone: the page's words take the width, the way to add an agent under them. */
+@media (max-width: 900px) {
+  .page-head:has(> .square-add-agent) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+/* A policy put back after the Square's confirmation says so, above the form. */
+.square-draft-back {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  font-size: 13px;
+}
+
+/* One agent's policy alone (/bank/agents?id=…, from the Square's Memory access): a strip above its card saying so, with
+   the way back to the agent in the Square and the way to the whole roster. */
+.square-one-agent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 13px;
+}
+.square-one-agent p {
+  margin: 0;
+}
+.square-one-agent-ways {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* Your projects, each a button that adds its name to "Also may save to": under the field, quiet. */
+.square-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: -6px 0 12px;
+}
+.square-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 9px 0 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.square-chip:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.square-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.square-chip .icon {
+  color: var(--text-2);
+}
+/* What Save policy did, said beside the button; it takes focus. */
+.square-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: var(--ok);
+  font-size: 13px;
+  font-weight: 550;
+}
+.square-saved:focus {
+  outline: none;
+}
+.square-saved:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .square-chip {
+    min-height: 32px;
+    padding: 0 12px 0 10px;
+  }
+}
+/* Agents inside a Square, on a phone: an agent's name and status take the card's width, its buttons a row under them
+   (they were squeezed side by side). Only where the Square's apps are in the top bar. */
+@media (max-width: 900px) {
+  .shell:has(.topbar > .module-switch) .agent-card > .card-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .shell:has(.topbar > .module-switch) .agent-card > .card-head > .row-gap {
+    gap: 2px 4px;
+    margin-left: -8px;
+  }
+}
+
+/* ---- Second hill climb, c4: the phone, and focus that shows --------------------------------------------------------- */
+
+/* The Library's rows inside a Square, on a phone: a record's title is shown whole (titles that differ only at their end,
+   "Release Watch daily — 2026-11-13", were cut before the part that tells them apart); its freshness and time go under it. */
+@media (max-width: 900px) {
+  .shell:has(.topbar > .module-switch) .result-top {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+  .shell:has(.topbar > .module-switch) .result-top .result-kind {
+    align-self: flex-start;
+    margin-top: 3px;
+  }
+  .shell:has(.topbar > .module-switch) .result-title {
+    flex: 1 1 calc(100% - 30px);
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .shell:has(.topbar > .module-switch) .result-top .result-title + * {
+    margin-left: 22px;
+  }
+}
+/* Focus the app itself moved from the keyboard (to a screen's heading on arriving from the Square, to the agent a link
+   asked for, to what Save policy said) shows where it went, as in the Square (its nav.css); after a press or a tap it
+   moves without a ring (square.tsx keeps <html data-input>), a dialog's title included. */
+[data-focus-moved][data-focus-moved]:focus,
+:root[data-input='keyboard'] .square-saved:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+:root[data-input='pointer'] :is(.dialog-head h2, h1[tabindex='-1'], h2[tabindex='-1'], h3[tabindex='-1']):focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* ---- Second hill climb, c5 (Square mode only: every rule is under the shell that has the Square's apps in its top bar,
+   or on a class only square.tsx draws) ---------------------------------------------------------------------------------- */
+
+/* A project already in "Also may save to": its chip takes it out again. */
+.square-chip-on {
+  padding: 0 7px 0 10px;
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.square-chips + .square-chips {
+  margin-top: -6px;
+}
+/* What the rules let it read, under Reading. */
+.square-readable {
+  margin-top: 12px;
+}
+.square-readable .preview-list a {
+  min-height: 24px;
+  padding: 2px 0;
+}
+/* A record's head: its project, its freshness and its tags are each at least 24 px tall to press. */
+.shell:has(.topbar > .module-switch) .rec-meta .meta-link,
+.shell:has(.topbar > .module-switch) .rec-meta .meta-fresh,
+.shell:has(.topbar > .module-switch) .tag-row .tag,
+.shell:has(.topbar > .module-switch) .panel-bar button {
+  min-height: 24px;
+  align-items: center;
+}
+@media (max-width: 900px) {
+  /* The top bar's search is its icon alone on a phone: the label was cut to "Sear…" beside the add button, and the
+     Library has its own search field under it. Still named "Search or jump to" for a screen reader. */
+  .shell:has(.topbar > .module-switch) .topbar-search {
+    flex: none;
+    width: 40px;
+    justify-content: center;
+    padding: 0;
+    margin-left: auto;
+  }
+  .shell:has(.topbar > .module-switch) .topbar-search .palette-trigger-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* A record's actions as the Square's buttons are on a phone: 40 px tall, with air between them. */
+  .shell:has(.topbar > .module-switch) .rec-actions {
+    gap: 8px;
+  }
+  .shell:has(.topbar > .module-switch) .rec-actions .btn {
+    min-height: 40px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .shell:has(.topbar > .module-switch) .rec-meta {
+    gap: 4px 16px;
+  }
+  .shell:has(.topbar > .module-switch) .rec-meta .meta-link,
+  .shell:has(.topbar > .module-switch) .rec-meta .meta-fresh,
+  .shell:has(.topbar > .module-switch) .tag-row .tag {
+    min-height: 28px;
+  }
+}
+
+/* ---- The ten fixes after the second hill climb. Square mode only: every rule is on a class only
+   square.tsx draws, or under the shell that has the Square's apps in its top bar. ------------------------------------- */
+
+/* "Also may save to" as one token field: a box drawn as a field, the names in it as chips at rest (each takes its name
+   out), and the same names as text while it has focus. The suggestions follow under it. */
+.square-saveto {
+  gap: 6px;
+}
+.square-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: text;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+/* With focus in it, it is the plain field it is typed in: one border, the field's own, and its own focus ring. */
+.square-tokens.editing {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.square-tokens.editing .square-token-entry input {
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.square-token-list {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.square-token-list li {
+  display: inline-flex;
+}
+.square-token-entry {
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 9em;
+  min-width: 9em;
+}
+.square-tokens .square-token-entry input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  box-shadow: none;
+}
+/* At rest its text is the chips before it: the field itself is there to press and to hear, not to read twice. */
+.square-token-entry.at-rest input {
+  opacity: 0;
+}
+.square-token-add {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  color: var(--text-2);
+  font-size: 13px;
+  pointer-events: none;
+}
+.square-saveto-says {
+  color: var(--text-2);
+  font-weight: 400;
+}
+.square-saveto .square-suggest {
+  margin: 0;
+}
+
+/* The policy's "Reading" and "Saving": sentence case, as the Square writes the headings inside a card. */
+.section-label.square-plain-h {
+  font-size: 13.5px;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--text);
+}
+
+/* An agent's name is its heading; its badges sit beside it, outside the heading. */
+.square-title > h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* The Square's breadcrumb, drawn as the Square draws a page's path (its packages/ui nav.css .top-place-trail and
+   square.css .crumbs): in the top bar on wide screens, one line above the page's heading on a phone. */
+.top-place-trail {
+  display: flex;
+  align-items: center;
+  gap: 0 0.4em;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+.top-place-trail .crumbs-lead,
+.top-place-trail a {
+  flex: none;
+  color: var(--text-2);
+}
+.top-place-trail a {
+  border-radius: 4px;
+  text-decoration: none;
+}
+.top-place-trail a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.top-place-trail a:focus-visible,
+.square-crumbs a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.crumbs-step {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0 0.4em;
+  min-width: 0;
+}
+.top-place-trail .crumbs-step:last-child {
+  flex: 0 1 auto;
+}
+.top-place-trail a.crumbs-here {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+.top-place-trail a.crumbs-here:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+.top-place-trail .crumbs-sep,
+.square-crumbs .crumbs-sep {
+  flex: none;
+  color: var(--muted);
+  font-weight: 400;
+}
+.square-crumbs {
+  display: none;
+}
+@media (max-width: 900px) {
+  .square-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 6px;
+    margin-bottom: 4px;
+    font-size: 12.5px;
+  }
+  .square-crumbs .crumbs-lead {
+    color: var(--text-2);
+    font-weight: 500;
+  }
+  .square-crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--text-2);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .square-crumbs a.crumbs-here {
+    color: var(--text);
+  }
+}
+/* On a phone the policy's buttons are comfortable targets, as the Square's are under 480 px. */
+@media (max-width: 480px) {
+  .shell:has(.topbar > .module-switch) .policy .btn,
+  .shell:has(.topbar > .module-switch) .rec-actions .btn {
+    min-height: 44px;
+  }
+  .square-tokens .square-chip,
+  .square-suggest .square-chip {
+    min-height: 36px;
+  }
+}

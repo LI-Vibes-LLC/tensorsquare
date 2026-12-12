@@ -1,0 +1,12 @@
+# The shared embedder's port, held by systemd (QC35-1): no other process can take it while the embedder restarts and
+# receive the text every Bank sends it.
+[Unit]
+Description=TensorSquare shared embedder port
+
+[Socket]
+ListenStream=127.0.0.1:7401
+FileDescriptorName=7401
+Service=tensor-embed.service
+
+[Install]
+WantedBy=sockets.target

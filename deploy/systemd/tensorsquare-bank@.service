@@ -1,0 +1,65 @@
+# One Square's Bank: TensorBank in Square mode (bank/, docs/fork-ledger.md). MCP on 127.0.0.1:<port+1>, admin API on
+# 127.0.0.1:<port+2>, both reached only through the Square (its /bank screens and its MCP gateway); never public.
+[Unit]
+Description=TensorSquare %i: TensorBank
+After=network-online.target tensorsquare@%i.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Each Square's Bank is a system user of its own (AC-S18; broad QC1-1): tsb-<handle>, made by systemd while
+# its Bank or the Bank's backup runs (DynamicUser), apart from its Square's tsq-<handle>, so neither can reach the
+# other's files, open descriptors (/proc/<pid>/fd), mounts and credentials (/proc/<pid>/root) or even see its
+# processes. Its data is its own state directory, 0700 to that user (systemd re-owns all of it when the user changes, as
+# on the move from tsq-<handle>), and its keys come in as credentials from root-only files. In the group tensorsquare
+# only to read the code and toolchain; every other tensorsquare path is out of its sight.
+DynamicUser=yes
+User=tsb-%i
+Group=tsb-%i
+SupplementaryGroups=tensorsquare
+# The Bank's own state directory, apart from its Square's (which it never sees).
+StateDirectory=tensorsquare-bank/%i
+StateDirectoryMode=0700
+EnvironmentFile=/srv/tensorsquare/config/bank/%i.env
+WorkingDirectory=/srv/tensorsquare/src/bank/apps/server
+# The Square writes this key on its first start; until then this unit can't start and is tried again.
+# The key it shares with its Square, from a root-only file (QC64-1: never from the Square's own writable state).
+LoadCredential=square-key:/srv/tensorsquare/keys/%i/bank.key
+# The key the Bank seals its connectors' secrets under (bank/apps/server/src/google/seal.ts): root-only, like the vault's.
+LoadCredential=connectors-key:/srv/tensorsquare/keys/%i/connectors.key
+Environment=TB_SQUARE_MODE=1
+Environment=TB_SQUARE_KEY_FILE=%d/square-key
+Environment=TB_CONNECTORS_KEY_FILE=%d/connectors-key
+ExecStart=/srv/tensorsquare/toolchain/node/bin/node dist/main.js
+Restart=on-failure
+RestartSec=5
+UMask=0077
+MemoryMax=400M
+CPUQuota=200%
+Nice=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+# Other users' processes (other Squares', and its own Square's and worker's) are not even visible.
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+# Nothing of its Square's data, history, custody or keys, TensorBank standalone, or the host's TensorSquare files (AC-S07).
+ReadOnlyPaths=/srv/tensorsquare/src /srv/tensorsquare/toolchain
+InaccessiblePaths=-/srv/tensorbank /srv/tensorsquare/config -/srv/tensorsquare/keys -/srv/tensorsquare/data -/srv/tensorsquare/ops -/srv/tensorsquare/logs -/srv/tensorsquare/secrets -/var/lib/tensorsquare -/var/lib/private/tensorsquare
+
+[Install]
+WantedBy=multi-user.target

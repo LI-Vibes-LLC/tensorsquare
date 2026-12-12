@@ -1,0 +1,52 @@
+# tensor-commons (B13): the TensorSquare directory, the handle registry and Road rendezvous, on loopback
+# only (its reads may be routed public by the gateway, TG_COMMONS_HOST). Holds only what owners chose to publish, in its
+# own state directory (/var/lib/tensor-commons/commons.db). Installed by deploy/install-commons.sh.
+[Unit]
+Description=TensorSquare commons
+# Its port is a socket systemd holds (tensor-commons.socket, QC35-1).
+Requires=tensor-commons.socket
+After=network-online.target tensor-commons.socket
+Wants=network-online.target
+
+[Service]
+Type=simple
+# A user of its own; in the group tensorsquare only to read the code and toolchain.
+DynamicUser=yes
+User=tensor-commons
+SupplementaryGroups=tensorsquare
+StateDirectory=tensor-commons
+StateDirectoryMode=0700
+Environment=TC_STATE_DIR=/var/lib/tensor-commons
+Environment=TC_LISTEN_HOST=127.0.0.1
+Environment=TC_PORT=7402
+ExecStart=/srv/tensorsquare/toolchain/node/bin/node /srv/tensorsquare/src/apps/commons/dist/main.js
+Restart=on-failure
+RestartSec=5
+UMask=0077
+MemoryMax=150M
+Nice=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+# Other users' processes (other Squares') are not even visible.
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadOnlyPaths=/srv/tensorsquare/src /srv/tensorsquare/toolchain
+InaccessiblePaths=-/srv/tensorbank /srv/tensorsquare/config -/srv/tensorsquare/keys -/srv/tensorsquare/data -/srv/tensorsquare/ops -/srv/tensorsquare/logs -/srv/tensorsquare/secrets -/var/lib/tensorsquare -/var/lib/private/tensorsquare -/var/lib/tensorsquare-bank -/var/lib/private/tensorsquare-bank
+
+[Install]
+WantedBy=multi-user.target

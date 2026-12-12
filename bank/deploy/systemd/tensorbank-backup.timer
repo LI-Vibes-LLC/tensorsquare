@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly TensorBank encrypted backup
+
+[Timer]
+# 08:30 UTC; a copy tool off the server can take it later in the day.
+OnCalendar=*-*-* 08:30:00 UTC
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

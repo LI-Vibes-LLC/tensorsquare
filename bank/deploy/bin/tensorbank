@@ -1,0 +1,7 @@
+#!/bin/sh
+# TensorBank command line. Run as the service user:
+#   sudo -u tensorbank /srv/tensorbank/bin/tensorbank status
+set -a
+. /srv/tensorbank/config/tensorbank.env
+set +a
+exec /srv/tensorbank/toolchain/node/bin/node /srv/tensorbank/src/apps/server/dist/cli.js "$@"
