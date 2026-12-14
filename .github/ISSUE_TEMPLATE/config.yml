@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem (privately)
+    url: https://github.com/LI-Vibes-LLC/tensorsquare/security/advisories/new
+    about: Never in a public issue. Private reports are seen only by you and the maintainers. See SECURITY.md.
+  - name: Read the guides first
+    url: https://github.com/LI-Vibes-LLC/tensorsquare/tree/main/docs/guides
+    about: The quick reference and user guide answer most setup questions.

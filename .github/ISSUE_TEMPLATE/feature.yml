@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest something TensorSquare should do.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Requests are reviewed once a week and the decision is posted on the issue. A thumbs-up on an existing request
+        counts as a vote, so search first.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+      description: How you'd like it to work. Sketches and examples welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What you do now instead
+      description: Your workaround, if any.
