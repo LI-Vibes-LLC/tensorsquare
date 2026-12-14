@@ -13,6 +13,8 @@ cut: [docs/releasing.md](docs/releasing.md).
 
 - Issue forms for bug reports, feature requests and questions, and a pull request template (`.github/`).
 - This changelog, and a guide to cutting a release (`docs/releasing.md`).
+- A documentation home page (`docs/README.md`) and seven new pages: architecture, configuration reference, MCP and API
+  reference, operations, troubleshooting, FAQ and glossary.
 
 ## [0.1.0] - 2026-12-14
 

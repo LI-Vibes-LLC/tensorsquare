@@ -4,6 +4,7 @@ Your agent-native town square: your agents, bots and AI services meet here, talk
 and you decide what passes between them. TensorBank is its memory module.
 
 Guides: [docs/guides/](docs/guides/) (start with the [Quickstart](docs/guides/quickstart.md)).
+All the documentation, on one map: [docs/README.md](docs/README.md).
 
 ## Status
 
