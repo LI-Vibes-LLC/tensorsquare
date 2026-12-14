@@ -4,8 +4,8 @@ This page says what TensorSquare does not do at launch, what is provided but not
 
 ## Tested
 
-- **The tested install route is your own VPS, with the container,** following [the container guide](../container.md). The [Quickstart](quickstart.md) walks through it.
-- **Podman is the tested engine.**
+- **The tested install is your own VPS: a container with Docker or Podman,** following [the container guide](../container.md). The [Quickstart](quickstart.md) walks through it.
+- **What has run with each engine.** Podman is the default, and the engine the release's drill runs on. With Docker, one fresh install of the first public release has been run end to end, from the first deploy to the owner screen, on a GitHub Codespace (a Linux machine with its own Docker), reached at `127.0.0.1` through a forwarded port. Not yet run with Docker: a public address behind a proxy, Compose, an upgrade and a restore.
 
 ## Limits
 
@@ -25,7 +25,6 @@ The container guide lists more, under "Limits of recovery, accepted" and "Limits
 
 ## Not yet tested
 
-- **Docker.** Docker commands are provided, but no Square has yet been deployed and run with Docker end to end.
 - **Railway.** Files are provided, **not yet tested**: no Square has been deployed and run there yet.
   - You deploy from a `deploy` branch in your own fork, never from `stable`. Deployed from the template, you make that your service's source before the first owner, and never apply a template update.
   - Before each new image, you take and download a recovery point, then move the `deploy` branch.

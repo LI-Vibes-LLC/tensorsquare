@@ -8,7 +8,7 @@ Guides: [docs/guides/](docs/guides/) (start with the [Quickstart](docs/guides/qu
 ## Status
 
 - **At launch:** one Square per owner, on a VPS, in a container: `docs/container.md` is the install to follow. Of the
-  ways to host it, the tested route is a VPS.
+  ways to host it, the tested route is your own VPS: a container with Docker or Podman.
 - **The systemd install** (`deploy/install.sh`, upgraded with `deploy/promote.sh`) is for installs that already run
   it: its guide for a fresh VPS isn't written yet. Its toolchain scripts (`dev/setup-toolchain.sh`, and the Bank's)
   install x86-64 builds only, so an ARM64 VPS can't use them.
