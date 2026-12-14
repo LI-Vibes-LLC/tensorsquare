@@ -16,6 +16,12 @@ cut: [docs/releasing.md](docs/releasing.md).
 - A documentation home page (`docs/README.md`) and seven new pages: architecture, configuration reference, MCP and API
   reference, operations, troubleshooting, FAQ and glossary.
 
+### Changed
+
+- The guides now say what has been run with Docker: one fresh install of the first public release, end to end, on a
+  GitHub Codespace. An upgrade, a restore and Compose have not been run with Docker itself. The tested install is
+  worded as your own VPS, a container with Docker or Podman.
+
 ## [0.1.0] - 2026-12-14
 
 The first public release. What it does not do yet is in
