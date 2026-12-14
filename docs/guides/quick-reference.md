@@ -2,7 +2,7 @@
 
 The commands, settings, screens and fixes for a Square on your own VPS, in the container. Commands run on the VPS, in your clone of the `stable` branch, with `release.env` and `square.env` beside the clone.
 
-Podman is the tested engine. Docker commands are provided, but no Square has yet been deployed and run with Docker end to end.
+The tested install is your own VPS: a container with Docker or Podman. Podman is the default. With Docker, one fresh install has been run end to end: [Limits and planned](limits-and-planned.md) says what has not been run with Docker.
 
 With Docker: put `ENGINE=docker` in front of `deploy.sh` commands, and type `docker exec` in place of `podman exec`. The container is named `tensorsquare` unless `TS_CONTAINER` says otherwise.
 

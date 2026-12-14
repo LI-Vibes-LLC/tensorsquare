@@ -482,7 +482,9 @@ describe('the launch texts (publication brief L1-L3)', () => {
     expect(build).toContain('ENGINE=docker sh deploy/container/deploy.sh vps ../release.env ../square.env --first');
     expect(build).toMatch(/With Docker, every `podman` command in this guide is the same with `docker` in its place/);
     expect(build).toMatch(/With Docker \(`ENGINE=docker`\), it runs `docker compose`/);
-    expect(build.replace(/\s+/g, ' ')).toMatch(/no Square has yet been deployed and run with Docker itself/);
+    expect(build.replace(/\s+/g, ' ')).toMatch(/one fresh install of the first public release was run end to end with Docker itself, on a GitHub Codespace/);
+    expect(build.replace(/\s+/g, ' ')).toMatch(/an upgrade, a restore and Compose have not been run with Docker itself/);
+    expect(build).not.toMatch(/no Square has yet been deployed and run with\s+Docker itself/);
     expect(build).not.toMatch(/Docker is not drilled: the drill runs Podman, and Docker's runs are checked with a\nstand-in only/);
     // The release file a stranger has to write, in the preflight's own form.
     expect(build).toContain("printf 'RELEASE_COMMIT=%s\\n' \"$(git rev-parse HEAD)\" > ../release.env");

@@ -4,7 +4,7 @@
 
 Key facts:
 
-- One owner per Square. The tested install route is the owner's own VPS, with the container. Podman is the tested engine. Docker commands are provided, but no Square has yet been deployed and run with Docker end to end.
+- One owner per Square. The tested install is the owner's own VPS: a container with Docker or Podman. Podman is the default. With Docker, one fresh install has been run end to end, on a GitHub Codespace.
 - Railway and Fly files are provided but not yet tested.
 - The Codex sign-in on the ChatGPT plan card is experimental, not approved by OpenAI, and off until the owner chooses it.
 - Agents connect over MCP at the Square's public address followed by `/mcp`. ChatGPT and Claude are the two apps the guides walk through.

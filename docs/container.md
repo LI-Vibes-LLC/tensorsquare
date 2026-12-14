@@ -43,9 +43,11 @@ another machine (`CONTAINER_HOST` or `DOCKER_HOST` other than a local `unix://` 
 `DOCKER_CONTEXT` other than `default`) is refused before anything is read: run `deploy.sh` on that machine instead.
 
 `ENGINE=docker` runs it with Docker (the default engine is Podman). What has run with Docker: `deploy.sh`'s Docker
-commands are checked in its tests, against a stand-in engine. What hasn't: the drill (`deploy/test/container-drill.sh`,
-the image built and run with throwaway Squares) runs on Podman only, so no Square has yet been deployed and run with
-Docker itself. The drill's upgrade checks build the release before this one (the commit before it, or
+commands are checked in its tests, against a stand-in engine, and one fresh install of the first public release was run
+end to end with Docker itself, on a GitHub Codespace (`deploy.sh vps --first`, then the first owner). What hasn't: the
+drill (`deploy/test/container-drill.sh`, the image built and run with throwaway Squares) runs on Podman only, so an
+upgrade, a restore and Compose have not been run with Docker itself. The drill's upgrade checks build the release
+before this one (the commit before it, or
 `DRILL_PREV_REF=<an earlier release's commit>`). On a repository's first commit there is none: they say so and fail, so
 the drill fails as a whole (a stated limit), and every other check still runs and reports its own result. With Docker, every `podman` command in this guide is the same with `docker` in its place (`docker exec`,
 `docker stop -t 30`), except Podman's own restart service and Compose settings, which Docker doesn't need.
