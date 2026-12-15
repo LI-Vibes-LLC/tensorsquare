@@ -25,6 +25,17 @@ Key facts:
 
 - [Limits and planned](https://github.com/LI-Vibes-LLC/tensorsquare/blob/stable/docs/guides/limits-and-planned.md): Limits, Not yet tested, Experimental and Planned
 
+## Reference
+
+- [Documentation home](https://github.com/LI-Vibes-LLC/tensorsquare/blob/main/docs/README.md): A map of every guide and reference page
+- [Architecture](https://github.com/LI-Vibes-LLC/tensorsquare/blob/main/docs/architecture.md): The parts of a Square and how they talk
+- [Configuration reference](https://github.com/LI-Vibes-LLC/tensorsquare/blob/main/docs/configuration.md): Every setting a Square's processes read, with defaults
+- [MCP and API reference](https://github.com/LI-Vibes-LLC/tensorsquare/blob/main/docs/api-reference.md): The MCP tools and the HTTP endpoints a Square exposes
+- [Operations](https://github.com/LI-Vibes-LLC/tensorsquare/blob/main/docs/operations.md): Backups, recovery points, upgrades and logs
+- [Troubleshooting](https://github.com/LI-Vibes-LLC/tensorsquare/blob/main/docs/troubleshooting.md): Common problems and their fixes
+- [FAQ](https://github.com/LI-Vibes-LLC/tensorsquare/blob/main/docs/faq.md): Short answers to common questions
+- [Glossary](https://github.com/LI-Vibes-LLC/tensorsquare/blob/main/docs/glossary.md): The words the guides use
+
 ## Optional
 
 - [Container guide](https://github.com/LI-Vibes-LLC/tensorsquare/blob/stable/docs/container.md): Full reference for deploys, settings, backups, restore and rollback
