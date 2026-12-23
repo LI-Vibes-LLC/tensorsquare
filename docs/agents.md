@@ -53,7 +53,7 @@ Changing what agents may do. Keys and tokens. Signing in a browser. Saying "I ch
 ## Who gets in
 
 - **Your own agents**, connected as agents with every project. They get all of it, as far as you let them.
-- **An agent for some projects only** gets the memory of those projects, and can hand you a draft or leave you a question. Nothing else here is there for it. What you set for TensorBank and the other parts, and for that one agent, holds for it too.
+- **An agent for some projects only** gets the memory of those projects, and can hand you a draft or leave you a question. It can also make a guess on an open call if it knows the call and has permission to guess. The tools for working the whole Square need every project. What you set for TensorBank and the other parts, and for that one agent, holds for it too.
 - **Not** bots: they have [their own door](grok-bot.md), with the projects you ticked for each. What you set here is for your own agents and changes nothing for a bot. To stop one, close the door or remove the bot.
 - **Not** the tasks the Square starts by itself, such as the ones that read replies and web pages at night. What a stranger writes there finds no hands to use.
 - **Not** the helpers inside a task, as far as T3 Code tells them apart. The task you talk to can do it for them. Claude Code runs its own helpers under the name of the task, so those count as that task.

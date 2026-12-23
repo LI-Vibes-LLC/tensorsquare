@@ -1,5 +1,7 @@
 # Contributing
 
+See the [technical guide](docs/technical/README.md) for architecture, storage, permissions and tests.
+
 Thank you for helping. Contributions are accepted under the Apache License 2.0, the licence of this repository.
 
 ## Sign-off (DCO)

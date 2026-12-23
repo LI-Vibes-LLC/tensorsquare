@@ -58,7 +58,7 @@ export class Learn {
 
   private view(c: Row): Row {
     const asked = c.unit === 'date' ? this.d.settings.get('contenders').map((x) => family(x.name)).filter((n, i, all) => all.indexOf(n) === i).map((name) => ({ name, ...this.d.hub.how(`${c.id}|${name}`) })) : [];
-    return { ...c, shown: !!c.shown, asked, guesses: this.d.db.all('SELECT actor, who, value, because, at, stale FROM guesses WHERE call_id = ? ORDER BY at', c.id).map(({ actor, ...g }) => ({ ...g, stale: !!g.stale, mine: actor === OWNER.actor })) };
+    return { ...c, shown: !!c.shown, asked, guesses: this.d.db.all('SELECT actor, who, value, because, at, stale FROM guesses WHERE call_id = ? ORDER BY at, rowid', c.id).map(({ actor, ...g }) => ({ ...g, stale: !!g.stale, mine: actor === OWNER.actor })) };
   }
   /** Everything still open, always. Settled ones, the newest first, up to `limit`. */
   calls(limit = SETTLED): Row[] {
@@ -183,7 +183,7 @@ export class Learn {
   /** Days between the guess and the day it happened: the middle one of all, and of how many. `shown`: only what stands on the website. */
   dayScores(shown = false): { who: string; mine: boolean; n: number; off: number }[] {
     const by = new Map<string, { who: string; xs: number[] }>();
-    for (const g of this.d.db.all(`SELECT g.actor, g.who, g.value, c.result FROM guesses g JOIN calls c ON c.id = g.call_id WHERE c.status = 'closed' AND c.unit = 'date' ${shown ? 'AND c.shown = 1' : ''} ORDER BY g.at`)) by.set(g.actor, { who: g.who, xs: [...(by.get(g.actor)?.xs ?? []), Math.abs(g.value - g.result)] });
+    for (const g of this.d.db.all(`SELECT g.actor, g.who, g.value, c.result FROM guesses g JOIN calls c ON c.id = g.call_id WHERE c.status = 'closed' AND c.unit = 'date' ${shown ? 'AND c.shown = 1' : ''} ORDER BY g.at, g.rowid`)) by.set(g.actor, { who: g.who, xs: [...(by.get(g.actor)?.xs ?? []), Math.abs(g.value - g.result)] });
     return [...by].map(([actor, { who, xs }]) => ({ who, mine: actor === OWNER.actor, n: xs.length, off: Math.round(median(xs) * 10) / 10 })).sort((a, b) => a.off - b.off || b.n - a.n);
   }
   /** Every model the owner chose says when it will be, one after the other, each without hearing the others. Those that said so already keep what they said. */

@@ -64,6 +64,8 @@ tensorsquare doctor     check everything and say what to fix
 
 [Every day in the Square](docs/everyday.md) · [Let your agent work it](docs/agents.md) · [Connect T3 Code](docs/connect-t3.md) · [Claude Code, Codex and the desktop apps](docs/connect-desktop-apps.md) · [Updates and going back](docs/updates.md) · [Backup](docs/backup.md) · [Privacy](docs/privacy.md) · [Undo everything](docs/undo-everything.md)
 
+[Technical guide](docs/technical/README.md) for installation, operation, integrations and development.
+
 ## This is an early version
 
 0.2 is a new, much smaller product than [0.1](https://github.com/LI-Vibes-LLC/tensorsquare/releases/tag/v0.1.0), and still an alpha. An update never replaces 0.1 by itself. Coming from there, or from an earlier TensorBank: [docs/bring-over.md](docs/bring-over.md). The 0.1 code stays on the [`stable`](https://github.com/LI-Vibes-LLC/tensorsquare/tree/stable) branch.
