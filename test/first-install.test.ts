@@ -88,7 +88,8 @@ async function place(t: TestContext, files: Record<string, Buffer | string | ((r
   await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
   t.after(() => { server.closeAllConnections(); server.close(); fs.rmSync(home, { recursive: true, force: true }); });
   const port = (server.address() as AddressInfo).port, ts = path.join(home, '.tensorsquare');
-  const run = (env: Record<string, string> = {}) => new Promise<{ code: number; out: string }>((ok) => execFile('bash', [path.join(home, 'install.sh')], { cwd: home, env: { PATH: process.env.PATH!, HOME: home, TS_UPDATE_URL: `http://127.0.0.1:${port}/${NOTICE}`, ...env }, timeout: 120_000 }, (e, so, se) => ok({ code: e ? Number(e.code ?? 1) : 0, out: `${so}${se}` })));
+  // A home that is made up has no services: those of whoever runs the tests are somebody else's.
+  const run = (env: Record<string, string> = {}) => new Promise<{ code: number; out: string }>((ok) => execFile('bash', [path.join(home, 'install.sh')], { cwd: home, env: { PATH: process.env.PATH!, HOME: home, XDG_RUNTIME_DIR: path.join(home, 'no-services'), TS_UPDATE_URL: `http://127.0.0.1:${port}/${NOTICE}`, ...env }, timeout: 120_000 }, (e, so, se) => ok({ code: e ? Number(e.code ?? 1) : 0, out: `${so}${se}` })));
   return { home, ts, run, files, seen, app: () => { try { return fs.readlinkSync(path.join(ts, 'app')); } catch { return null; } }, left: () => fs.existsSync(path.join(ts, 'downloads')) ? fs.readdirSync(path.join(ts, 'downloads')) : [] };
 }
 const release = (over: object = {}) => { const p = pack(); return { [NOTICE]: notice({ ...good, sha256: sum(p), bytes: p.length, ...over }), [good.file]: p }; };
