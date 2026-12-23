@@ -1,16 +1,10 @@
 {
   "name": "tensorsquare",
-  "version": "0.1.0",
+  "version": "0.2.0-alpha.7",
   "private": true,
-  "license": "Apache-2.0",
   "type": "module",
-  "packageManager": "pnpm@12.16.1",
-  "engines": {
-    "node": "^24"
-  },
-  "scripts": {
-    "build": "pnpm -r --filter '!@tensorbank/web' build && pnpm --filter @tensorbank/web exec vite build --base /bank/",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
-  }
+  "license": "Apache-2.0",
+  "description": "One Square for a one-person company: make, share, hear, learn. Runs beside T3 Code.",
+  "engines": { "node": ">=24.12" },
+  "scripts": { "start": "node src/main.ts", "test": "node --test test/*.test.ts" }
 }

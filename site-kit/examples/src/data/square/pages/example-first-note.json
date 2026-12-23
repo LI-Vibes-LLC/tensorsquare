@@ -1,0 +1,6 @@
+{
+  "v": 1, "kind": "page", "id": "page_first", "slug": "example-first-note", "rev": 1, "title": "Example: what this page is", "published": "2026-12-26T12:00:00Z",
+  "summary": "Example. A page of words, as the Square writes it.",
+  "markdown": "## Example\n\nThis page is made up. It has a list:\n\n- **one** thing,\n- and [another](https://example.com/another).\n\nAnd it points to [a test](/tests/example-kite/).",
+  "media": [], "section": "notes"
+}

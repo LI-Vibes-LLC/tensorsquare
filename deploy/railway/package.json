@@ -1,9 +1,0 @@
-{
-  "name": "tensorsquare-railway-config",
-  "private": true,
-  "description": "Railway's Infrastructure as Code SDK, for .railway/railway.ts only (railway config plan/apply). Not part of the workspace or the image.",
-  "type": "module",
-  "devDependencies": {
-    "railway": "3.17.0"
-  }
-}

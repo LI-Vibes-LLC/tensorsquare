@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-mode="dark" data-look="binary">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060b14">
+<title>TensorSquare</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Square">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<div class="wash"></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="sqm" viewBox="0 0 288 260"><path fill="currentColor" fill-rule="evenodd" d="M36 0H252A36 36 0 0 1 288 36V224A36 36 0 0 1 252 260H245V160H230V61A6 6 0 0 0 224 55H61A6 6 0 0 0 55 61V189A6 6 0 0 0 61 195H170V174Q170 160 184 160H206Q220 160 220 174V260H36A36 36 0 0 1 0 224V36A36 36 0 0 1 36 0Z"/></symbol>
+  <symbol id="tbm" viewBox="120 274 316 332"><g fill="currentColor"><path d="M 337 280 C 347 280 352 286 352 296 V 331 C 352 340 347 345 338 345 H 232 C 203 345 191 361 191 388 V 468 C 191 483 197 490 212 490 H 304 C 314 490 320 495 320 503 C 320 515 308 523 295 523 H 202 L 188 539 H 176 C 143 539 127 516 127 482 V 349 C 127 307 153 280 191 280 Z"/><path d="M 364 341 C 399 341 429 357 429 385 V 545 C 429 577 404 600 370 600 H 229 C 218 600 211 589 211 576 V 554 C 211 542 222 535 239 535 H 325 C 341 535 349 526 349 511 V 408 C 349 400 344 395 335 395 H 252 C 245 395 242 400 242 408 V 466 C 242 472 239 475 233 475 H 221 C 215 475 212 470 212 464 V 396 C 212 374 224 364 246 364 H 335 C 347 364 357 355 364 341 Z"/></g></symbol>
+</svg>
+<div id="app"><noscript>TensorSquare needs JavaScript.</noscript></div>
+<div id="layer"></div>
+<div id="toasts" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>

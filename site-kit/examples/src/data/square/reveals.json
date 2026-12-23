@@ -1,0 +1,6 @@
+{
+  "v": 1,
+  "test_boat": { "A": "Example North 1.2", "B": "Example South 3.4" },
+  "test_light": { "A": "Example South 3.4", "B": "Example North 1.2" },
+  "test_kite": { "A": "Example North 1.2", "B": "Example South 3.4" }
+}

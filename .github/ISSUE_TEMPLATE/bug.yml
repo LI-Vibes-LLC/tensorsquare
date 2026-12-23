@@ -29,19 +29,18 @@ body:
     attributes:
       label: How you run it
       options:
-        - systemd install on a VPS
-        - Container (Docker or Podman, compose)
-        - Railway
-        - Fly.io
-        - From a clone (development)
+        - Installed on Linux, with the background service
+        - Installed on Linux, started by hand
+        - From the source folder (Windows, Mac or Linux)
+        - Version 0.1
         - Other
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Version or commit
-      description: The release tag or the commit you're on.
+      label: Version
+      description: Settings, New versions says it, and so does "tensorsquare status".
     validations:
       required: true
   - type: dropdown
@@ -49,15 +48,16 @@ body:
     attributes:
       label: Where
       options:
-        - The Square (screens, agents, MCP, sign-in)
-        - TensorBank
-        - Hall
-        - Install, upgrade or hosting
+        - The screens
+        - TensorBank (the memory)
+        - Connecting T3 Code, Claude Code, Codex or another app
+        - What agents do in the Square
+        - Install, setup, update or going back
         - Docs
         - Not sure
   - type: textarea
     id: logs
     attributes:
       label: Logs or screenshots
-      description: Remove anything private before pasting. Logs are shown as code.
+      description: What `tensorsquare doctor` says helps. Remove anything private before pasting. Shown as code.
       render: text

@@ -1,0 +1,10 @@
+{
+  "v": 1, "kind": "test", "id": "test_light", "slug": "example-lighthouse", "rev": 2, "title": "Example: the lighthouse poem",
+  "published": "2026-12-22T15:00:00Z", "question": "Example: which AI wrote the better poem about a lighthouse?",
+  "state": "revealed", "asked": null, "prompt": "Example. Write eight lines about a lighthouse, without the word light.",
+  "files": [], "rules": ["Same prompt", "One try each"], "notes": [],
+  "entries": [
+    { "letter": "A", "minutes": 1, "outputTokens": 210, "summary": "Example. Eight lines that rhyme.", "wrong": [], "media": [{ "type": "text", "text": "Example line one,\nexample line two.", "alt": "The poem of A" }] },
+    { "letter": "B", "minutes": 2, "outputTokens": 340, "summary": "Example. Eight lines that do not rhyme.", "wrong": ["It used the word light."], "media": [{ "type": "text", "text": "Example line one.\nNo rhyme here.", "alt": "The poem of B" }] }
+  ]
+}

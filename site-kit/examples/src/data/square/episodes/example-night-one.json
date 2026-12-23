@@ -1,0 +1,6 @@
+{
+  "v": 1, "kind": "episode", "id": "episode_1", "slug": "example-night-one", "rev": 1, "title": "Example: the first Night Shift", "published": "2026-12-27T06:00:00Z",
+  "n": 1, "summary": "Example. While everybody slept, two agents repaired a search and argued about a comma.",
+  "media": [{ "type": "youtube", "id": "EXAMPLE-0E1", "alt": "Example: the drawn film of the night" }],
+  "vote": { "a": "Fix the search", "b": "Write the guide" }
+}

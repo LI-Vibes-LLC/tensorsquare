@@ -1,9 +1,0 @@
-# One Square's Bank's admin port, held by systemd (QC35-1; as tensorsquare@.socket). Its address, name and service
-# (Service=<prefix>-bank@<handle>.service) come from the drop-in deploy/install.sh writes.
-[Unit]
-Description=TensorSquare %i: TensorBank admin port
-
-[Socket]
-
-[Install]
-WantedBy=sockets.target

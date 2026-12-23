@@ -1,0 +1,10 @@
+{
+  "v": 1, "kind": "test", "id": "test_garden", "slug": "example-garden", "rev": 1, "title": "Example: a garden planner",
+  "published": "2026-12-20T09:30:00Z", "question": "Example: can an AI plan a small garden?",
+  "state": "revealed", "prompt": "Example. Plan a garden of three by four metres.",
+  "files": [], "rules": ["One try"], "notes": ["One entry instead of two: a showcase, without a vote."],
+  "by": "Example North 1.2",
+  "entries": [
+    { "letter": "A", "minutes": 8, "outputTokens": 5400, "summary": "Example. A plan with nine beds and a bench.", "wrong": ["Two beds overlap."], "media": [{ "type": "link", "url": "https://example.com/garden", "alt": "The plan" }] }
+  ]
+}

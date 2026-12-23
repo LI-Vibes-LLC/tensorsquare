@@ -6,32 +6,34 @@ Please report security problems privately, through this repository's own page on
 
 1. Open the **Security** tab.
 2. Choose **Report a vulnerability**.
-3. Describe the problem, the version or commit you tested, and the steps that show it.
+3. Describe the problem, the version you tested, and the steps that show it.
 
-The report is visible only to you and the maintainers until a fix is published. Please don't open a public issue,
-pull request or discussion for a security problem, and don't post details elsewhere before a fix is out.
+Only you and the maintainers see the report until a fix is out. Please don't open a public issue or pull request for a
+security problem, and don't post details elsewhere before a fix is out.
 
 ## In scope
 
-Everything in this repository, as published:
+Everything in this repository: the app, its installer, updater and backups, the connector, and what the setup page tells
+an agent to do. Reports we are most glad about:
 
-- the Square (`apps/`) and the TensorBank it includes (`bank/`): sign-in and passkeys, the owner's and agents' access,
-  the MCP and OAuth endpoints, the stored data and its keys, backups, recovery points and restores;
-- the install and upgrade scripts (`deploy/`): the systemd install, `promote.sh`, `recovery.sh`, the container image
-  and `deploy.sh`;
-- the Claude Code plugin and the other integrations in this repository.
+- a way in for another website, another user of the machine, or a bot beyond what its owner allowed;
+- an agent doing more than its owner's settings allow, or getting past the owner's yes;
+- words from outside that end up as the owner's own words, rules or decisions;
+- a package that is installed without one of our signatures;
+- something the owner had forgotten that can still be read, or an update, way back or restore that loses data.
 
-Useful reports include a way to reach another owner's data, a key or secret that leaves the host unasked, an agent
-acting beyond what its owner allowed, a recovery point that can be read without its key, or an upgrade or restore that
-loses data it says it keeps.
+## Known limits, by design
+
+- A program that runs under the same Linux user as TensorSquare can read its files. If you want a wall, give it a user of
+  its own ([docs/install.md](docs/install.md)).
+- What an agent may do is described, with its limits, in [docs/agents.md](docs/agents.md).
 
 ## Out of scope
 
-- Problems in third-party packages: please report them to their own projects (we update when they publish a fix).
-- The hosting platforms themselves (Railway, Fly.io, your VPS provider) and your own host's configuration.
-- Attacks that need the owner's own machine, account or keys already in an attacker's hands.
-- Load or denial-of-service tests against a Square that isn't yours.
+- Node.js, T3 Code, Tailscale, Claude Code and Codex themselves: please report to their makers.
+- Attacks that need the owner's machine, account or keys already in an attacker's hands.
+- Load tests against a Square that isn't yours.
 
 ## Supported versions
 
-Fixes go into the latest release. How to upgrade each kind of install is in `docs/hosting.md`.
+Fixes go into the newest release. It installs from Settings, New versions. Version 0.1 gets no more updates.

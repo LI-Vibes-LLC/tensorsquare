@@ -1,7 +1,0 @@
-{
-  "name": "tensorbank",
-  "displayName": "TensorBank",
-  "version": "0.1.0",
-  "description": "TensorBank for Claude Code: search and save memories, load project briefs, and do TensorBank's queued AI work (digests, briefs, commitments, briefings, bot indexes, answers) on your Claude subscription.",
-  "author": { "name": "TensorBank contributors" }
-}

@@ -1,5 +1,5 @@
-# Build, typecheck and test on every push and pull request. Every action is pinned by commit, its version in the
-# comment beside it.
+# Tests on every push and pull request. Every action is pinned by commit, its version in the comment beside it.
+# The rules of the main branch ask for checks called square, collector and sign-off, so the jobs keep those names.
 name: ci
 on:
   push:
@@ -7,52 +7,28 @@ on:
 permissions:
   contents: read
 jobs:
-  square:
+  square: # the app: types, and every test
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0; reads packageManager from package.json
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: pnpm -r typecheck
-      - run: pnpm -r --filter '!./bank/**' test
-      - run: pnpm --filter @tensorbank/server test
-      # An extra check, not the main protection (GitHub secret scanning with push protection, a repository setting the
-      # owner must turn on and check). Its limits: it knows only the detector's own patterns; it reads tracked files
-      # without NUL bytes as they are now, not history; it never fails on tests, fixtures, demos or the pattern sources;
-      # and it never fails on six whole kinds (password and secret assignments and fields, Authorization headers,
-      # cookies, passwords and bearer tokens in curl commands), even when the value is a real one. What it does not fail
-      # on is counted per file (a file counts once), without its place, so a new match in a file already counted does
-      # not change the summary. It stops at a file's plain text when that matches, so a file holding one of the six kinds
-      # isn't checked in its decoded or rendered forms.
-      - run: node dev/secret-scan.mjs
-  collector:
+          node-version: 24.24.0
+      - run: npm install --no-save --no-audit --no-fund typescript@6.0.3 @types/node@24
+      - run: npx tsc -p tsconfig.json
+      - run: node --test --test-concurrency=4 test/*.test.ts
+  collector: # the installer, for real: this machine has systemd, which the containers of test/install-container.sh have not
     runs-on: ubuntu-24.04
-    defaults:
-      run:
-        working-directory: bank/collectors/claudecode
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: bank/collectors/claudecode/go.mod
-      - run: go vet ./...
-      - run: go test ./...
-      # Two modules go-licenses can't classify are named instead (their own dependencies are still checked):
-      # tensorbank/collector-claudecode is this module, under the repository's Apache-2.0 (LICENSE at the root), and
-      # modernc.org/mathutil is BSD-3-Clause: its LICENSE (v1.7.1) was read and is the three-clause BSD text. Read it
-      # again when go.mod moves mathutil to another version.
-      - run: go run github.com/google/go-licenses@v1.6.0 check ./... --allowed_licenses=MIT,BSD-2-Clause,BSD-3-Clause,Apache-2.0,ISC --ignore tensorbank/collector-claudecode --ignore modernc.org/mathutil
+      - run: bash test/install-systemd.sh
   sign-off:
-    # Every commit of a pull request carries a Signed-off-by line (CONTRIBUTING.md, DCO). Make this check required in
-    # the default branch's protection rules, or an unsigned commit can still be merged. Limit: it runs as the pull
-    # request's own copy of this file, so a pull request that edits it can pass it unexamined. A check the pull request
-    # can't edit (GitHub's DCO app, or a required ruleset on the default branch) closes that; until then a maintainer
-    # reads every workflow change before merging.
+    # Every commit of a pull request carries a Signed-off-by line (CONTRIBUTING.md). Limit: it runs as the pull request's
+    # own copy of this file, so a maintainer reads every change to the workflows before merging.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     steps:
@@ -63,9 +39,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-        # The commit list must be read (a failure, or none at all, fails the check), and only the commit's trailers
-        # count, by git's own trailer rules: a "Signed-off-by" quoted in the message body is not a sign-off. The
-        # sign-off must name the commit's author email.
+        # The sign-off must name the commit's author email, and only a trailer counts, by git's own rules.
         run: |
           set -euo pipefail
           commits=$(git rev-list "$BASE..$HEAD")
@@ -74,7 +48,6 @@ jobs:
           for c in $commits; do
             author=$(git log -1 --format=%ae "$c")
             emails=$(git log -1 --format='%(trailers:key=Signed-off-by,valueonly,unfold)' "$c" | sed -n 's/^.\{1,\} <\([^<>]\{1,\}\)>$/\1/p')
-            # An empty author email, or no sign-off trailer at all, is never a match.
             if [ -z "$author" ] || [ -z "$emails" ] || ! printf '%s\n' "$emails" | grep -qxF -- "$author"; then
               echo "not signed off by its author: $c"; missing=1
             fi

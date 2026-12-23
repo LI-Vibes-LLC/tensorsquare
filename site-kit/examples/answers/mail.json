@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "mail": [
+    { "seq": 41, "key": "01890000-0000-7000-8000-000000000001", "kind": "message", "at": "2026-12-29T15:00:00Z", "body": { "kind": "question", "subject": "Example", "message": "Example: does it run on a small server?", "email": "ana@example.com" } },
+    { "seq": 42, "key": "01890000-0000-7000-8000-000000000002", "kind": "idea", "at": "2026-12-29T15:04:10Z", "body": { "kind": "test", "subject": "Example", "message": "Example: compare two maps of the same town.", "handle": "@example_ana" } }
+  ],
+  "votes": [{ "id": "test_boat", "A": 61, "B": 39, "tie": 4 }, { "id": "episode_1", "a": 12, "b": 30 }],
+  "signups": 212,
+  "more": false
+}

@@ -1,7 +1,0 @@
-{
-  "name": "tensorbank-brief",
-  "displayName": "TensorBank brief on start",
-  "version": "0.1.0",
-  "description": "At the start of each Claude Code session, reminds Claude to load the project's TensorBank brief when the work touches it. Needs the tensorbank plugin.",
-  "author": { "name": "TensorBank contributors" }
-}
