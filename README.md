@@ -1,80 +1,75 @@
 # TensorSquare
 
-Your agent-native town square: your agents, bots and AI services meet here, talk to each other over A2A or MCP,
-and you decide what passes between them. TensorBank is its memory module.
+**The home screen for your AI coding agents, and the memory they share.**
 
-Guides: [docs/guides/](docs/guides/) (start with the [Quickstart](docs/guides/quickstart.md)).
+You run Claude Code and Codex in [T3 Code](https://github.com/pingdotgg/t3code). Every new task starts from nothing: the price, the rule about tests, the name you dropped last week. TensorSquare sits beside T3 Code on your own Linux machine, keeps what you settled, tells it to every agent before it starts, and shows you in one place what waits for you.
 
-## Status
+![The Square, with what needs you beside it](docs/shots/square.png)
 
-- **At launch:** one Square per owner, on a VPS, in a container: `docs/container.md` is the install to follow. Of the
-  ways to host it, the tested route is your own VPS: a container with Docker or Podman.
-- **The systemd install** (`deploy/install.sh`, upgraded with `deploy/promote.sh`) is for installs that already run
-  it: its guide for a fresh VPS isn't written yet. Its toolchain scripts (`dev/setup-toolchain.sh`, and the Bank's)
-  install x86-64 builds only, so an ARM64 VPS can't use them.
-- **Not yet tested:** Railway (`deploy/railway/README.md`) and Fly (`fly.toml`). Their files follow each host's
-  documentation, but no Square has been deployed and run there yet. What changes on a host: `docs/hosting.md`.
-- **Experimental:** the Codex sign-in for the ChatGPT plan (`docs/chatgpt-plan.md`): not approved by OpenAI, and off
-  until you choose it.
-- **Planned:** an automatic pinned point before an upgrade on Railway (`docs/container.md`, Not in the container yet).
-- **Planned:** a one-click deploy button; teams sharing one Square.
-- **Limits, stated:**
-  - a restore brings back submissions deleted after its backup was made: they come back held, for you to decide
-    (`docs/intake.md`, After a restore);
-  - the browser and accessibility suites (`e2e/`) run only in the maintainers' own setup for now: a clone stops before
-    testing (their READMEs say so). The other checks below run from any clone;
-  - a local run, and the tests that open a history journal, need Linux or WSL2: on native Windows the journal's flush
-    of its new key file and folder to disk fails (`EPERM`);
-  - the TensorBank collector packages (`bank/packaging/unix/build.sh`) are built on Linux: the script uses GNU `tar`,
-    `sha256sum` and `stat`. No built packages are published;
-  - a Square started with no `TS_CUSTODY` setting reports its history as witnessed, even with no witness behind it:
-    set it explicitly (`dev` for a local run, as below; the container sets `host` itself, and
-    `deploy/instance.env.example` sets `dev`).
+- **Your agents know your rules.** Settle "Every bug fix comes with a test" once. Every agent hears it when it starts, and so do the helpers it starts ([how much fits, and the one yes Codex wants](docs/connect-t3.md#2-give-the-agents-tensorbank)). When you change your mind, you see which agents still had the old one.
+- **One list of what waits for you.** An agent that is stuck asks here, on your phone too. If you settled the matter before, that stands beside the question.
+- **Ask your agent to do it.** "How do I go back to an older version in TensorSquare?" "Make a post from what we finished today." Your agents can do nearly everything you can press. You set how far they go, part by part, and what cannot be taken back waits for your yes.
+- **It is yours.** One machine, one file, no account, no dependencies, nothing is sent home. Updates from the internet are signed and tried on a copy of your data first, and you can go back.
 
-## Layout
+## Install
 
-| Path | What |
+**Let an agent do it.** Copy this into a new task in T3 Code. Claude Code or Codex in a terminal work too.
+
+```text
+Set up TensorSquare for me and walk me through it.
+Read https://raw.githubusercontent.com/LI-Vibes-LLC/tensorsquare/main/docs/setup-for-agents.md first and follow it. It is written for you.
+It needs a Linux machine: this one, another one linked to T3 Code, or a small server. Look which of these I have, then ask me once which one to use.
+Ask me before anything that needs sudo, and never have me paste a key, a password or a token into this chat.
+Tell me in plain words what you are doing, and stop when I have seen it work.
+```
+
+**Or by hand,** as your everyday user on the Linux machine that will run it. No admin rights, nothing outside your home folder:
+
+```sh
+curl -fsSLo tensorsquare-install.sh https://github.com/LI-Vibes-LLC/tensorsquare/releases/latest/download/install.sh
+bash tensorsquare-install.sh
+```
+
+It takes well under a minute and ends with a link that signs your browser in. `tensorsquare setup` says what is done and what is next. To open it on your phone you need [Tailscale](https://tailscale.com); the installer prints the one command. Everything it does: [docs/install.md](docs/install.md).
+
+**Only want to look?** `tensorsquare demo` opens the whole app with a made-up company in it.
+
+## The four sides, and more
+
+A new Square shows the four sides and the memory. **Settings, Show or hide, Everything** adds the rest.
+
+| | |
 |---|---|
-| `apps/square-server` | The `square` process: owner app API (`/api/v1`), agents (`/a2a/agents/<id>`, `/mcp`), the domain service and mediation pipeline, history admission. Also the CLI (`tensorsquare`). |
-| `apps/worker` | The `worker` process: custody shipping, A2A pushes, request sweeps, retention. |
-| `apps/web` | The owner's app (React 19 + Vite 7), served by `square`. |
-| `packages/contracts` | Shared types: error codes, ids, domain shapes, A2A v1.0 types. |
-| `packages/policy` | Action catalog with tags, deny-wins grants, mediation modes, credential detection. |
-| `packages/history` | The hash-chained journal (`history.db`), signed segments, custody adapters, Verify, 30-day retention. |
-| `packages/ui`, `packages/shell` | TensorBank's design system plus Square additions (tooltips, dialogs, best-effort storage, the navigation's styles in `nav.css`); the module shell (the apps switch, module memory, the frame). The navigation itself (one registry, sidebar, palette, phone tab bar and Menu) is the owner's app's: `apps/web/src/destinations.ts`. |
-| `dev/` | The checks (`dev/test.sh`), the demo, and the tools that keep `bank/` in step with TensorBank. |
+| **Make** | What your agents do, on every machine T3 Code knows. Answer them, start tasks, see what was really done. |
+| **Share** | Drafts of posts, graphics, articles and short films, made from work that really finished. A number without a source is marked. You post them yourself; the app cannot. |
+| **Hear** | What people said back. A request becomes a task in one press. |
+| **Learn** | You guess before you post, and see how far off you were. |
+| **TensorBank** | The memory: what you decided, why, and who was told. It says so when it does not know. |
+| **[The Loop](docs/the-loop.md)** | Paste what you saved, or say what you are after. Agents sort it, build the smallest version in a copy of your project, and count before and after. You say yes or no. |
 
-## Develop
+Also: five questions a day that unstick agents, [your website from here](docs/website.md), [two models on the same job](docs/model-tests.md) with a blind vote, [feedback for an app you use](docs/feedback.md), and [a door for a bot](docs/grok-bot.md). Everything that runs by itself is off to begin with, uses your own plans, and has a daily limit.
 
-You need Node 24 LTS (the version CI and the image use; Node 25 isn't supported by the locked test runner) and pnpm,
-the version `package.json` names in `packageManager` (`corepack enable` provides it). From a clone:
+![The Loop: the brief, sorted by what to do with it, and the queue](docs/shots/loop.png)
 
-```sh
-pnpm install --frozen-lockfile
-pnpm build
-pnpm -r typecheck
-pnpm -r --filter '!./bank/**' test      # the Square's packages
-pnpm --filter @tensorbank/server test   # the Bank, in bank/
+## Everyday
+
+```
+tensorsquare status     is it running, where, and the last backup
+tensorsquare setup      what is done, and the one next step
+tensorsquare pair       a code to sign in another browser or phone
+tensorsquare update     look for a new version, and install it if you say yes
+tensorsquare go-back    return to an older version that is kept here
+tensorsquare doctor     check everything and say what to fix
 ```
 
-`bash dev/test.sh` runs the same steps and shows only failures and the test totals.
+[Every day in the Square](docs/everyday.md) · [Let your agent work it](docs/agents.md) · [Connect T3 Code](docs/connect-t3.md) · [Claude Code, Codex and the desktop apps](docs/connect-desktop-apps.md) · [Updates and going back](docs/updates.md) · [Backup](docs/backup.md) · [Privacy](docs/privacy.md) · [Undo everything](docs/undo-everything.md)
 
-The deploy scripts have their own tests: `node --test deploy/container/test/*.test.mjs`,
-`bash deploy/test/restore-harness.sh` and `WALK=none bash deploy/test/promote-harness.sh`. The deploy harnesses run as
-an ordinary user, not root, because their cases use chmod and root ignores it.
+## This is an early version
 
-Run a Square from the build (on Linux, or WSL2 on Windows), with one environment for all three. The data folder is
-outside the checkout, because the keys a run makes are kept in it. `TS_WEB_DIR` is the owner app `pnpm build` made
-(without it the server starts but has no owner screens). `TS_CUSTODY=dev` says what stands behind the signed history
-here: nothing off this machine, so Settings and Activity show "Development custody".
+0.2 is a new, much smaller product than [0.1](https://github.com/LI-Vibes-LLC/tensorsquare/releases/tag/v0.1.0), and still an alpha. An update never replaces 0.1 by itself. Coming from there, or from an earlier TensorBank: [docs/bring-over.md](docs/bring-over.md). The 0.1 code stays on the [`stable`](https://github.com/LI-Vibes-LLC/tensorsquare/tree/stable) branch.
 
-```sh
-export TS_DATA_DIR="$HOME/.tensorsquare-dev" TS_PORT=7420 TS_WEB_DIR="$PWD/apps/web/dist" TS_CUSTODY=dev
-node apps/square-server/dist/main.js &
-node apps/worker/dist/main.js &
-node apps/square-server/dist/cli.js owner:create   # sets up the owner
-```
+What was tested, and what was not, is in [docs/tested.md](docs/tested.md). In short: Ubuntu 24.04 on x64 and the real T3 Code, Claude Code and Codex, yes. ARM, other Linux systems, and a Mac or Windows as the machine that runs it, no.
 
-To try it with two fixture agents on this machine, add `TS_ALLOW_PRIVATE_AGENT_URLS=1` to that export before you start
-the server and the worker (the worker delivers to the agents too), then run
-`node apps/square-server/dist/cli.js fixtures:serve`.
+Found something? [Open an issue](https://github.com/LI-Vibes-LLC/tensorsquare/issues). A security problem goes to the [private report](SECURITY.md). Want to help? [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Apache-2.0. TensorSquare is not made by, or connected with, the makers of T3 Code, Claude Code or Codex.

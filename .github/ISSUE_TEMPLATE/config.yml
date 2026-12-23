@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/LI-Vibes-LLC/tensorsquare/security/advisories/new
     about: Never in a public issue. Private reports are seen only by you and the maintainers. See SECURITY.md.
   - name: Read the guides first
-    url: https://github.com/LI-Vibes-LLC/tensorsquare/tree/main/docs/guides
-    about: The quick reference and user guide answer most setup questions.
+    url: https://github.com/LI-Vibes-LLC/tensorsquare/tree/main/docs
+    about: Every day in the Square, connecting T3 Code, updates and going back.

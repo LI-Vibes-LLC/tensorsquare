@@ -1,6 +1,6 @@
 # Trademark policy
 
-TensorSquare, TensorBank and TensorHall, with their logos and marks, are the project's trademarks. The code is licensed under the Apache License 2.0. That licence covers the code only: section 6 says it grants no permission to use the project's trade names, trademarks or product names.
+TensorSquare and TensorBank, with their logos and marks, are the project's trademarks. The code is licensed under the Apache License 2.0. That licence covers the code only: section 6 says it grants no permission to use the project's trade names, trademarks or product names.
 
 ## What you may do without asking
 

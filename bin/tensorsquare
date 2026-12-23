@@ -1,0 +1,434 @@
+#!/usr/bin/env bash
+# The owner's command for TensorSquare. Run `tensorsquare help` for the list.
+set -euo pipefail
+umask 077
+# "sudo -iu <account>" does not say where that account's services are. Without it the service looks like it is not there.
+[ -n "${XDG_RUNTIME_DIR:-}" ] || [ ! -d "/run/user/$(id -u)" ] || export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+
+TS_HOME="${TS_HOME:-$HOME/.tensorsquare}"
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+APP="$(dirname "$(dirname "$SELF")")"
+UNIT=tensorsquare.service
+MARK="# Made by the TensorSquare installer."
+UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+
+# config.env holds comments, blank lines and NAME=value with a plain value: nothing a shell would run or split.
+# The same checks as in install.sh and uninstall.sh (test/install-places.test.ts keeps them the same).
+bad_config_line() { # <file>: prints the first line that is not like that and succeeds; fails when every line is fine
+  local n=0 l
+  while IFS= read -r l || [ -n "$l" ]; do
+    n=$((n + 1))
+    [[ -z "$l" || "$l" =~ ^[[:space:]]*# || "$l" =~ ^[A-Z_][A-Z0-9_]*=[A-Za-z0-9._/:@%+,=-]*$ ]] || { printf 'line %s: %s\n' "$n" "$l"; return 0; }
+  done < "$1"
+  return 1
+}
+
+# config.env alone names the data folder, as it does for the service: a TS_DATA left in the shell does not count.
+unset TS_DATA
+if [ -f "$TS_HOME/config.env" ]; then
+  if bad="$(bad_config_line "$TS_HOME/config.env")"; then
+    echo "$TS_HOME/config.env is not in a form the service and this command can both read ($bad)." >&2
+    echo "Each line must be a comment or NAME=value, with no spaces, quotes or \$ in the value. Fix that line, then try again." >&2
+    exit 1
+  fi
+  set -a
+  # shellcheck source=/dev/null
+  . "$TS_HOME/config.env"
+  set +a
+fi
+# The one data folder every step below uses: the one config.env names, else the default.
+export TS_HOME TS_DATA="${TS_DATA:-$TS_HOME/data}" TS_PORT="${TS_PORT:-7777}" TS_BOT_PORT="${TS_BOT_PORT:-7778}"
+
+# A plain path, and a data folder where the installer and uninstaller do not clean up: the installer's own rules.
+plain_path() { [[ "$1" =~ ^/[A-Za-z0-9._/-]*$ ]] && [[ "$1/" != *//* && "$1/" != */./* && "$1/" != */../* ]]; }
+# config.env holds comments, blank lines and NAME=value with a plain value: nothing a shell would run or split.
+bad_config_line() { # <file>: prints the first line that is not like that and succeeds; fails when every line is fine
+  local n=0 l
+  while IFS= read -r l || [ -n "$l" ]; do
+    n=$((n + 1))
+    [[ -z "$l" || "$l" =~ ^[[:space:]]*# || "$l" =~ ^[A-Z_][A-Z0-9_]*=[A-Za-z0-9._/:@%+,=-]*$ ]] || { printf 'line %s: %s\n' "$n" "$l"; return 0; }
+  done < "$1"
+  return 1
+}
+data_folder_problem() { # <data> <ts_home>
+  local d h a
+  plain_path "$1" || { echo "only letters, numbers, dots, dashes, underscores and slashes can be in its path, and it must be a full path with no . or .. in it"; return; }
+  d="$(readlink -m "$1")"; h="$(readlink -m "$2")"
+  [ "$d" != "$h/data" ] || return 0
+  [ "$d" != "$h" ] || { echo "it is TensorSquare's own folder"; return; }
+  case "$d/" in "$h/"*) echo "it is inside TensorSquare's own folder $h, where only $h/data may hold data"; return ;; esac
+  case "$h/" in "$d/"*) echo "it holds TensorSquare's own folder $h"; return ;; esac
+  case "$(readlink -m "$HOME")/" in "$d/"*) echo "it is your home folder, or holds it"; return ;; esac
+  for a in "$(readlink -m "$UNIT_DIR")" "$(readlink -m "$HOME/.local/bin")"; do
+    case "$d/" in "$a/"*) echo "it is inside $a"; return ;; esac
+    case "$a/" in "$d/"*) echo "it holds $a"; return ;; esac
+  done
+  # Not inside another TensorSquare: its own folder, or another data folder (and its backups).
+  a="$(dirname "$d")"
+  while [ "$a" != / ]; do
+    if [ -e "$a/square.db" ] || grep -qsF "$MARK" "$a/config.env"; then echo "it is inside $a, which belongs to another TensorSquare"; return; fi
+    a="$(dirname "$a")"
+  done
+}
+# Checked before anything reads or writes the data. (doctor says it too; stop, status and uninstall still work.)
+case "${1:-help}" in
+  start|backup|restore|verify|pair|setup|update|go-back|bring-over|agent)
+    if problem="$(data_folder_problem "$TS_DATA" "$TS_HOME")" && [ -n "$problem" ]; then
+      echo "The data folder $TS_DATA (TS_DATA in $TS_HOME/config.env) cannot be used: $problem." >&2
+      echo "Put TS_DATA back to the folder TensorSquare was installed with, or to a folder of its own such as $HOME/tensorsquare-data, then try again." >&2
+      exit 1
+    fi ;;
+esac
+
+NODE="$TS_HOME/node/bin/node"
+[ -x "$NODE" ] || NODE="$(command -v node || true)"
+[ -n "$NODE" ] || { echo "Node is missing. Run the installer again: bash $APP/install.sh" >&2; exit 1; }
+
+# What Node works out of an installed version's files is kept in that version's folder, for quicker starts.
+case "$APP" in "$TS_HOME"/*) export NODE_COMPILE_CACHE="$APP/.cache" ;; esac
+cli() { "$NODE" --disable-warning=ExperimentalWarning "$APP/bin/cli.ts" "$@"; }
+# The service counts only if it is ours: made by the installer (the mark) for this TS_HOME. A unit of the same name that
+# someone else wrote is never started, stopped or reported on as TensorSquare.
+has_service() {
+  command -v systemctl >/dev/null 2>&1 || return 1
+  local u; u="$(systemctl --user cat "$UNIT" 2>/dev/null)" || return 1
+  grep -qF "$MARK" <<< "$u" && grep -qxF "Environment=TS_HOME=$TS_HOME" <<< "$u"
+}
+other_unit() { command -v systemctl >/dev/null 2>&1 && systemctl --user cat "$UNIT" >/dev/null 2>&1 && ! has_service; }
+# 0 when a copy answers on this data folder's control socket, 3 when nothing does, 1 when it cannot tell.
+# Every change of version and every restore holds this one lock from its first look to its last check, and hands it on to
+# the installer. What was found out before (while you were thinking about an answer, say) is looked at again under it.
+take_lock() { # [seconds to wait for it]
+  command -v flock >/dev/null || { echo "The tool 'flock' is missing. On Ubuntu: sudo apt install util-linux" >&2; exit 1; }
+  exec 9> "$TS_HOME/.install.lock"
+  if [ -n "${1:-}" ]; then flock -w "$1" 9; else flock -n 9; fi || { echo "An update, install or restore is running already. See: tensorsquare status" >&2; return 1; }
+  export TS_LOCK_FD=9
+  # This command belongs to one version. If another one was put in place meanwhile, everything it knows is old.
+  case "$APP/" in "$(readlink -f "$TS_HOME")"/releases/*)
+    [ "$(readlink -f "$TS_HOME/app")" = "$APP" ] || { echo "TensorSquare was changed to another version just now, so nothing was done. Look again, and run the command once more." >&2; return 1; } ;;
+  esac
+}
+free_lock() { exec 9>&-; unset TS_LOCK_FD; }
+locked() { [ -f "$TS_HOME/.install.lock" ] && command -v flock >/dev/null && ! ( exec 9> "$TS_HOME/.install.lock"; flock -n 9 ) 2>/dev/null; }
+# A change of version that was cut off is finished or undone before anything runs (see recover.sh).
+JOURNAL="$TS_HOME/upgrade.journal"
+running() { cli running >/dev/null 2>&1; }
+not_running() { local rc=0; cli running >/dev/null 2>&1 || rc=$?; [ "$rc" = 3 ]; }
+restore_cut() { cli restore-cut 2>/dev/null; }
+
+# Stops the service if it is ours, then any copy still answering on this data folder's socket (one started by hand).
+# Succeeds only when nothing answers there any more.
+stop_all() {
+  if has_service; then systemctl --user stop "$UNIT" || true; fi
+  if ! not_running; then cli stop >/dev/null || true; fi
+  not_running
+}
+address() { echo "http://127.0.0.1:$TS_PORT"; }
+
+# Ready: the copy on this data folder's socket is this version, serves this data folder and port, and the port answers.
+wait_healthy() { # <seconds>
+  local i v
+  v="$("$NODE" -p "require('$APP/package.json').version" 2>/dev/null || echo -)"
+  for ((i = 0; i < $1; i++)); do
+    cli ready "$v" "$TS_PORT" && return 0
+    sleep 1
+  done
+  return 1
+}
+
+run_here() {
+  echo "TensorSquare is starting at $(address). Press Ctrl+C to stop it."
+  if [ -f "$JOURNAL" ]; then
+    "$TS_HOME/recover.sh" before
+    [ ! -f "$JOURNAL" ] || "$TS_HOME/recover.sh" after &
+  fi
+  cd "$TS_HOME/app"
+  [ ! -x "$TS_HOME/node/bin/node" ] || NODE="$TS_HOME/node/bin/node"
+  MALLOC_ARENA_MAX=2 exec "$NODE" --disable-warning=ExperimentalWarning --max-semi-space-size=4 "$TS_HOME/app/src/main.ts"
+}
+
+cmd_start() {
+  local cut
+  # One that belongs to a change of version is finished with that.
+  if [ ! -f "$JOURNAL" ] && cut="$(restore_cut)"; then
+    echo "A restore was cut off, so TensorSquare must not start on half of it. Finish it first: tensorsquare restore ${cut:-<the same backup file>}" >&2
+    exit 1
+  fi
+  if running && ! { has_service && systemctl --user is-active --quiet "$UNIT"; }; then
+    echo "TensorSquare is already running at $(address), started by hand. Stop it with: tensorsquare stop" >&2
+    exit 1
+  fi
+  if locked; then echo "An update, install or restore is running, and starts it again itself. See: tensorsquare status" >&2; exit 1; fi
+  other_unit && echo "Note: $UNIT on this machine was not made by the TensorSquare installer, so it is left alone."
+  if [ "${1:-}" = "--background" ] && ! has_service; then
+    # Without a service: a copy of its own, that goes on when this window closes. Nobody who only reads what this prints waits for ever.
+    nohup "$SELF" start --here < /dev/null > "$TS_HOME/tensorsquare.log" 2>&1 &
+    if wait_healthy 60; then echo "TensorSquare is running at $(address), without a background service: after a restart of this machine you start it again."; return; fi
+    echo "It started but does not answer yet. See what it says in $TS_HOME/tensorsquare.log" >&2
+    exit 1
+  fi
+  if [ "${1:-}" = "--here" ] || ! has_service; then
+    if ! has_service && [ "${1:-}" != "--here" ]; then
+      echo "There is no background service on this machine, so it runs in this window."
+      echo "To keep it running after you close the window: tensorsquare start --background"
+    fi
+    run_here
+  fi
+  if [ -f "$JOURNAL" ]; then
+    # The service itself sees to it, and starts again when the new version has to make room. So it may take a few minutes.
+    echo "A change of version was cut off. It is finished or undone first."
+    systemctl --user start "$UNIT" || true
+    local i
+    for ((i = 0; i < 300; i++)); do [ -f "$JOURNAL" ] || break; sleep 1; done
+    if [ ! -f "$JOURNAL" ] && "$TS_HOME/app/bin/tensorsquare" status; then return; fi
+    echo "It does not answer yet. See: tensorsquare doctor" >&2
+    exit 1
+  fi
+  if systemctl --user start "$UNIT" && wait_healthy 30; then echo "TensorSquare is running at $(address)."; else
+    echo "It started but does not answer yet. See what it says with: journalctl --user -u $UNIT -n 40 --no-pager" >&2
+    exit 1
+  fi
+}
+
+cmd_stop() {
+  if not_running && ! { has_service && systemctl --user is-active --quiet "$UNIT"; }; then echo "It is not running."; return; fi
+  if stop_all; then echo "Stopped."; else
+    echo "It was asked to stop, and something still answers on $TS_DATA/run/control.sock. See: tensorsquare doctor" >&2
+    exit 1
+  fi
+}
+
+cmd_status() {
+  local version state="not installed as a service" health="does not answer"
+  version="$("$NODE" -p "require('$APP/package.json').version" 2>/dev/null || echo unknown)"
+  if has_service; then state="$(systemctl --user is-active "$UNIT" 2>/dev/null || true)"
+  elif other_unit; then state="none of ours ($UNIT here was made by someone else)"; fi
+  running && [ "$state" != active ] && state="$state; a copy started by hand is running"
+  cli health "$TS_PORT" && health="answers"
+  echo "TensorSquare $version"
+  echo "  Service:     $state"
+  echo "  Address:     $(address) ($health)"
+  echo "  Bot door:    port $TS_BOT_PORT on this machine (it listens only while the bot door is on in Settings)"
+  echo "  Data:        $TS_DATA"
+  if [ -f "$JOURNAL" ]; then
+    if locked; then echo "  Update:      a change to version $(sed -n 's/^to_version=//p' "$JOURNAL") is under way"
+    else echo "  Update:      a change to version $(sed -n 's/^to_version=//p' "$JOURNAL") was cut off. It is finished or undone at the next start: tensorsquare start"; fi
+  fi
+  local newer; newer="$(cli updates --known 2>/dev/null)" && echo "  Update:      version $newer is ready: tensorsquare update"
+  local cut; cut="$(restore_cut)" && echo "  Restore:     cut off; finish it with: tensorsquare restore ${cut:-<the same backup file>}"
+  local latest
+  if latest="$(cli latest 2>/dev/null)"; then
+    echo "  Last backup: $("$NODE" -e "console.log(new Date(+process.argv[1]).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))" "${latest#*$'\t'}")"
+  else
+    echo "  Last backup: none yet (make one with: tensorsquare backup)"
+  fi
+  [ "$health" = answers ]
+}
+
+cmd_pair() {
+  cli pair "$@"
+  [ "${1:-}" = "--code-only" ] || echo "Open $(address) (or your private Tailscale address) and type the code."
+}
+
+cmd_restore() {
+  local file="${1:-}" yes="${2:-}"
+  if [ -z "$file" ]; then
+    echo "Your backups, newest first:"
+    cli backups
+    echo
+    echo "To restore one: tensorsquare restore <file>"
+    return
+  fi
+  cli verify "$file"
+  if [ "$yes" != "--yes" ]; then
+    local beside; beside="$(dirname "$(readlink -m "$file")")"
+    echo "This replaces what TensorSquare holds now with that backup. What is there now is kept aside in $TS_DATA/before-restore, until the next restore or until you make TensorBank forget something."
+    echo "Things you erased since the backup stay erased, as long as this installation's erased.list is in $TS_DATA or in $beside (beside the backup)."
+    echo "TensorSquare is stopped first. The background service starts again by itself; a copy you started by hand stays stopped,"
+    echo "and you start it again yourself afterwards: tensorsquare start --background."
+    read -r -p "Type restore to go on: " answer
+    [ "$answer" = restore ] || { echo "Nothing changed."; exit 1; }
+  fi
+  take_lock || exit 1
+  if [ -f "$JOURNAL" ] && ! grep -qx step=stuck "$JOURNAL"; then echo "A change of version was cut off. Finish that first: tensorsquare start" >&2; exit 1; fi
+  local was_running=no by_hand=no
+  if has_service && systemctl --user is-active --quiet "$UNIT"; then was_running=yes
+  elif running; then by_hand=yes; fi
+  stop_all || { echo "TensorSquare did not stop, so nothing was restored. See: tensorsquare doctor" >&2; exit 1; }
+  cli restore "$file"
+  free_lock
+  if [ "$was_running" = yes ]; then
+    if systemctl --user start "$UNIT" && wait_healthy 30; then echo "TensorSquare is running again at $(address)."; else
+      echo "It does not answer after the restore. See: tensorsquare doctor" >&2; exit 1
+    fi
+  elif [ "$by_hand" = yes ]; then
+    echo "The copy you started by hand was stopped for the restore and stays stopped. Start it again when you are ready: tensorsquare start --background"
+  else
+    echo "Start it when you are ready: tensorsquare start"
+  fi
+}
+
+cmd_upgrade() {
+  # From a folder on this machine: what you put there yourself. What comes from the internet goes through `update`, which checks it is ours.
+  local from="${1:-${TS_SOURCE:-}}"
+  [ -n "$from" ] && [ -f "$from/install.sh" ] || { echo "Say which folder the new version is in: tensorsquare upgrade <folder>. To look for one on the internet: tensorsquare update" >&2; exit 1; }
+  take_lock || exit 1
+  # The new copy's own installer does the switch, and goes back by itself if the new version does not answer.
+  exec bash "$from/install.sh" --upgrade
+}
+
+cmd_update() {
+  # --wanted: the background service runs this, after a press in the app, or at night when the owner chose that.
+  local to rc=0
+  if [ "${1:-}" = --wanted ]; then
+    # Somebody else may be at it. When that is over, whoever asked for this looked at another version than the one in place.
+    take_lock 900 || { cli update-drop; exit 1; }
+    cli update-run --wanted
+    return
+  fi
+  to="$(cli updates)" || rc=$?
+  [ "$rc" != 4 ] || return 0
+  [ "$rc" = 0 ] || exit "$rc"
+  if [ "${1:-}" != --yes ]; then
+    echo "It backs up first, and goes back by itself if the new version does not start."
+    read -r -p "Install it now? Type yes: " answer
+    [ "$answer" = yes ] || { echo "Nothing changed."; exit 1; }
+  fi
+  take_lock || exit 1
+  cli update-run "$to"
+}
+
+cmd_go_back() { # [version] [--yes]
+  # The version in use does this: it knows what came after the older one, and undoes it. The older one knows nothing of that.
+  local a to="" yes=no list old seen rc
+  for a; do case "$a" in --yes) yes=yes ;; *) to="$a" ;; esac; done
+  while :; do
+    # What goes is printed here, and the yes is a yes to that very list. It is looked at again when nothing can change any more.
+    list="$(cli ways ${to:+"$to"})" || exit 1
+    read -r old seen <<< "$list"
+    if [ "$yes" != yes ]; then
+      echo "It is tried on a copy of your data first, and backed up. If version $old does not start, you get this one back."
+      read -r -p "Go back? Type yes: " answer
+      [ "$answer" = yes ] || { echo "Nothing changed."; exit 1; }
+    fi
+    take_lock || exit 1
+    rc=0; cli back-run "$old" "$seen" || rc=$?
+    [ "$rc" = 5 ] || break
+    # Something was written meanwhile, so it is another list. Whoever is there reads it once more.
+    [ "$yes" != yes ] || exit 1
+    free_lock
+    to="$old"
+    echo
+  done
+  [ "$rc" = 0 ] || exit "$rc"
+  echo "The version you left is not installed again by itself. You can still choose it in Settings, or with: tensorsquare update"
+}
+
+cmd_doctor() {
+  local bad=0
+  ok() { printf '  ok    %s\n' "$*"; }
+  no() { printf '  !!    %s\n' "$*"; bad=1; }
+  note() { printf '  note  %s\n' "$*"; }
+  echo "Checking TensorSquare in $TS_HOME"
+  local place; place="$(data_folder_problem "$TS_DATA" "$TS_HOME")"
+  if [ -z "$place" ]; then ok "the data folder $TS_DATA is a place of its own"; else no "the data folder $TS_DATA cannot be used: $place. Set TS_DATA in $TS_HOME/config.env to a folder of its own."; fi
+  local v; v="$("$NODE" --version 2>/dev/null || true)"
+  case "$v" in v24.*) ok "Node $v" ;; *) no "Node 24 is missing (found: ${v:-nothing}). Run the installer again." ;; esac
+  other_unit && no "$UNIT on this machine was not made by the TensorSquare installer. Move it away, then run the installer again."
+  if [ -f "$JOURNAL" ] && ! locked; then no "a change to version $(sed -n 's/^to_version=//p' "$JOURNAL") was cut off. Finish or undo it: tensorsquare start"; fi
+  [ -x "$TS_HOME/recover.sh" ] || no "$TS_HOME/recover.sh is missing, so an update that is cut off could not be undone. Run the installer again."
+  local cut; cut="$(restore_cut)" && no "a restore was cut off. Finish it: tensorsquare restore ${cut:-<the same backup file>}"
+  if has_service; then
+    if systemctl --user is-active --quiet "$UNIT"; then ok "the service is running"; else no "the service is $(systemctl --user is-active "$UNIT" || true). Start it: tensorsquare start"; fi
+    if [ "$(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null || true)" = yes ]; then ok "it keeps running after you log out"
+    else note "it stops when you log out. To keep it on: sudo loginctl enable-linger $(id -un)"; fi
+  else
+    note "no background service (no systemd user session). Start it by hand: tensorsquare start"
+  fi
+  if cli health "$TS_PORT"; then ok "it answers at $(address)"; else no "nothing answers at $(address)"; fi
+  # Who is listening on our port, and where: it must be this machine only.
+  local listen
+  listen="$(ss -Htln "sport = :$TS_PORT" 2>/dev/null | awk '{print $4}' | sort -u | tr '\n' ' ' || true)"
+  if [ -n "$listen" ]; then
+    case "$listen" in *0.0.0.0:*|*'[::]:'*|*'*:'*) no "port $TS_PORT is open to the network ($listen). It should be 127.0.0.1 only." ;; *) ok "port $TS_PORT listens on this machine only ($listen)" ;; esac
+  fi
+  local perm
+  perm="$(stat -c %a "$TS_DATA" 2>/dev/null || echo missing)"
+  [ "$perm" = 700 ] && ok "the data folder is yours alone" || no "the data folder $TS_DATA has permissions $perm (should be 700): chmod 700 $TS_DATA"
+  perm="$(stat -c %a "$TS_DATA/keys/backup.key" 2>/dev/null || echo missing)"
+  if [ "$perm" = 600 ]; then ok "the backup key is there, readable by you alone"
+  elif [ "$perm" = missing ]; then note "no backup key yet: the first backup makes one"
+  else no "the backup key has permissions $perm: chmod 600 $TS_DATA/keys/backup.key"; fi
+  local latest
+  if latest="$(cli latest 2>/dev/null)"; then
+    local age=$(( ( $(date +%s) * 1000 - ${latest#*$'\t'} ) / 3600000 ))
+    if [ "$age" -le 30 ]; then ok "last backup $age hours ago"; else no "last backup $age hours ago. Make one: tensorsquare backup"; fi
+  else
+    no "no backup yet. Make one: tensorsquare backup"
+  fi
+  local free; free="$(df -Pk "$TS_DATA" 2>/dev/null | awk 'NR==2 {print int($4/1024)}')"
+  [ "${free:-0}" -ge 1024 ] && ok "${free} MB free on the disk" || no "only ${free:-?} MB free on the disk"
+  if command -v t3 >/dev/null 2>&1 || [ -x "$HOME/.local/bin/t3" ] || [ -d "$HOME/.t3" ]; then ok "T3 Code is on this machine (TensorSquare leaves it as it is)"
+  else note "T3 Code was not found under this account. It may run under another account or on another machine: see docs/connect-t3.md"; fi
+  if command -v tailscale >/dev/null 2>&1; then
+    case "$(cli address "$TS_PORT" 2>/dev/null | sed -n 's/^is=//p')" in
+      private) ok "Tailscale leads your own devices here" ;;
+      public) no "everybody on the internet can reach the sign-in page of TensorSquare: Tailscale Funnel is on for it. See: tensorsquare setup" ;;
+      *) note "Tailscale is installed, and does not lead here now: only this machine can open TensorSquare. See: tensorsquare setup" ;;
+    esac
+  else note "Tailscale is not installed: only this machine can open TensorSquare"; fi
+  [ "$bad" = 0 ] && echo "All good." || { echo "Fix the lines marked !! above."; exit 1; }
+}
+
+cmd_demo() {
+  # src/demo.ts keeps its made-up company in a folder of its own and deletes it when stopped. Your data is not touched.
+  cd "$TS_HOME/app" 2>/dev/null || cd "$APP"
+  TS_PORT="${TS_DEMO_PORT:-7790}" exec "$NODE" --disable-warning=ExperimentalWarning src/demo.ts
+}
+
+usage() {
+  cat <<EOF
+tensorsquare <command>
+
+  start       start it (in the background when this machine has a user service, else in this window; --background: without a service too)
+  stop        stop it
+  status      is it running, where, and the last backup
+  setup       what is done and the one next step; an agent can walk you through it with: tensorsquare setup --json
+  pair        a one-time code to connect a browser or phone
+  backup      make a backup now (one runs by itself every day)
+  restore     list backups, or restore one: tensorsquare restore <file>
+  verify      check that a backup opens with your key and is whole: tensorsquare verify <file>
+  update      look for a new version, and install it if you say yes; goes back by itself if it does not start
+  versions    which versions are kept here, and what was new in each
+  go-back     return to an older version that is kept here: tensorsquare go-back [version]
+  upgrade     install a version from a folder on this machine: tensorsquare upgrade <folder>
+  bring-over  bring in what an earlier TensorBank holds: tensorsquare bring-over <copy of tensorbank.db>
+  agent       for an agent with a shell here: tensorsquare agent how|look|do (what it may do is set in Settings)
+  uninstall   remove TensorSquare (your data stays unless you ask)
+  doctor      check everything and say what to fix
+  demo        look around with made-up data; nothing of yours is touched
+EOF
+}
+
+case "${1:-help}" in
+  start) shift; cmd_start "$@" ;;
+  stop) cmd_stop ;;
+  status) cmd_status ;;
+  setup) shift; cli setup "$@" ;;
+  pair) shift; cmd_pair "$@" ;;
+  backup) shift; cli backup "$@" ;;
+  backups) cli backups ;;
+  verify) shift; cli verify "$@" ;;
+  restore) shift; cmd_restore "$@" ;;
+  update) shift; cmd_update "$@" ;;
+  bring-over) shift; cli bring-over "$@" ;;
+  versions) cli versions ;;
+  agent) shift; cli agent "$@" ;;
+  go-back) shift; cmd_go_back "$@" ;;
+  upgrade) shift; cmd_upgrade "$@" ;;
+  uninstall) shift; exec bash "$TS_HOME/app/uninstall.sh" "$@" ;;
+  doctor) cmd_doctor ;;
+  demo) cmd_demo ;;
+  help|-h|--help) usage ;;
+  *) usage >&2; exit 1 ;;
+esac

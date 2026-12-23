@@ -1,0 +1,11 @@
+{
+  "v": 1, "kind": "test", "id": "test_kite", "slug": "example-kite", "rev": 3, "title": "Example: the kite game",
+  "published": "2026-12-15T15:00:00Z", "question": "Example: which AI made the better kite game?",
+  "state": "closed", "asked": { "name": "Example Ben" }, "prompt": "Example. Make a small game with a kite and wind.",
+  "files": [], "rules": ["Same prompt", "Two tries each"], "notes": ["This is a made-up example."],
+  "entries": [
+    { "letter": "A", "minutes": 12, "outputTokens": 20100, "summary": "Example. A game with one button.", "wrong": [], "media": [{ "type": "link", "url": "https://example.com/kite-a", "alt": "Play the game of A" }] },
+    { "letter": "B", "minutes": 15, "outputTokens": 25800, "summary": "Example. A game with three buttons.", "wrong": ["The wind never stops."], "media": [{ "type": "link", "url": "https://example.com/kite-b", "alt": "Play the game of B" }] }
+  ],
+  "votes": { "A": 61, "B": 39, "tie": 4 }
+}

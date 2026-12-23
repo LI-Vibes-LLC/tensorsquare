@@ -1,0 +1,18 @@
+{
+  "v": 1, "kind": "test", "id": "test_boat", "slug": "example-paper-boat", "rev": 1, "title": "Example: the paper boat",
+  "published": "2026-12-29T15:00:00Z", "question": "Example: which AI made the better film about a paper boat?",
+  "state": "open", "asked": { "name": "@example_ana", "url": "https://example.com/ana" },
+  "prompt": "Example. Make a one-minute film about a paper boat that wants to see the sea.",
+  "files": [{ "name": "The prompt", "src": "/square/example-paper-boat/prompt.txt" }],
+  "rules": ["Same prompt", "One try each", "One at a time"],
+  "notes": ["This is a made-up example. Both ran at once on one computer, so the times would not be exact."],
+  "media": [{ "type": "youtube", "id": "EXAMPLE-000", "alt": "Example: both films side by side" }],
+  "entries": [
+    { "letter": "A", "minutes": 46, "outputTokens": 136766, "summary": "Example. A quiet film in blue and grey, with one long shot.", "wrong": ["It forgot the sea."],
+      "media": [{ "type": "youtube", "id": "EXAMPLE-00A", "alt": "Example: the film of A" }],
+      "still": "/square/example-paper-boat/a-still.jpg", "loop": "/square/example-paper-boat/a-loop.mp4" },
+    { "letter": "B", "minutes": 37.5, "outputTokens": null, "summary": "Example. A fast film with a storm in the middle.", "wrong": [],
+      "media": [{ "type": "image", "src": "/square/example-paper-boat/b.png", "alt": "Example: an orange boat on blue water" }, { "type": "text", "text": "Example. The boat said: is this the sea?", "alt": "The first line of the film" }],
+      "still": "/square/example-paper-boat/b-still.jpg", "loop": "/square/example-paper-boat/b-loop.mp4" }
+  ]
+}

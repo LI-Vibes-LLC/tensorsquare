@@ -1,0 +1,17 @@
+{
+  "v": 1, "kind": "board", "id": "board", "slug": "board", "rev": 1, "title": "Example: Beat the Market", "published": "2026-12-28T10:00:00Z",
+  "open": [
+    { "id": "call_a1", "what": "Example: the next Example North model", "closes": "2027-03-31T00:00:00Z",
+      "market": { "slug": "example-market", "url": "https://polymarket.com/event/example-market" },
+      "guesses": [
+        { "who": "Example Ana", "day": "2027-01-20", "because": "Example: they like January.", "locked": "2026-12-28T10:00:00Z" },
+        { "who": "Example North", "day": "2027-02-11", "because": "Example: the last two came in February.", "locked": "2026-12-28T10:00:00Z" }
+      ] },
+    { "id": "call_a2", "what": "Example: the first film made in one go", "closes": "2027-06-30T00:00:00Z", "market": null, "guesses": [] }
+  ],
+  "done": [
+    { "id": "call_a0", "what": "Example: the Example South model", "day": "2026-12-11",
+      "guesses": [{ "who": "Example Ana", "day": "2026-12-20", "off": 9 }, { "who": "Example North", "day": "2026-12-09", "off": 2 }] }
+  ],
+  "scores": [{ "who": "Example North", "n": 1, "off": 2 }, { "who": "Example Ana", "n": 1, "off": 9 }]
+}

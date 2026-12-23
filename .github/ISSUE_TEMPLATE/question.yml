@@ -4,7 +4,7 @@ labels: ["question"]
 body:
   - type: markdown
     attributes:
-      value: The guides in docs/guides answer many questions; the quick reference is the fastest place to look.
+      value: The guides in docs answer many questions. So does your agent, when you ask it how to do something in TensorSquare.
   - type: textarea
     id: question
     attributes:
@@ -16,4 +16,4 @@ body:
     id: install
     attributes:
       label: How you run it (if it matters)
-      placeholder: systemd, container, Railway, Fly, from a clone
+      placeholder: Ubuntu 24.04 on a small server, T3 Code on the same machine

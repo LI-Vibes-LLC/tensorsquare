@@ -1,4 +1,4 @@
 * text=auto eol=lf
 *.png binary
-# The TensorBank subtree stays byte-for-byte as upstream has it (a subtree pull must apply cleanly).
-bank/** -text
+*.woff2 binary
+*.mp4 binary
