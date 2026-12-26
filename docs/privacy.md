@@ -19,7 +19,7 @@ And in your browser: words you type are written to that browser's session storag
 ## Who can reach it
 
 - It listens on `127.0.0.1` only: the machine itself. Nothing on your network or the internet can reach it directly. `tensorsquare doctor` checks this.
-- Your phone and laptop reach it through Tailscale, which only your own devices can use, and only after you run the one `tailscale serve` command yourself. TensorSquare asks Tailscale each time whether the address really leads here and is not open to the internet, and only then calls it private. If Tailscale Funnel is on for it, everybody can reach the sign-in page, and Settings, `tensorsquare setup` and `tensorsquare doctor` say so.
+- Your phone and laptop reach it through Tailscale, which only the devices in your own Tailscale network can use, yours and those of anybody you invited there, and only after you run the one `tailscale serve` command yourself. TensorSquare asks Tailscale each time whether the address really leads here and is not open to the internet, and only then calls it private. If Tailscale Funnel is on for it, everybody can reach the sign-in page, and Settings, `tensorsquare setup` and `tensorsquare doctor` say so.
 - If you put something else in front of it (a web server of your own, a tunnel), you decide who reaches the sign-in page. TensorSquare cannot check that, and says so.
 - Each browser must be paired once with a one-time code that only works for 10 minutes. You make the code on the machine itself (`tensorsquare pair`); TensorSquare sends it nowhere. **It lets in whoever uses it first**, and so does a link that holds it. So use it yourself, at once. A new code ends the one before.
 - The command line talks to the running app through a socket inside your data folder, never over the network.
@@ -41,13 +41,14 @@ And in your browser: words you type are written to that browser's session storag
 - **The Stranger** (off by default) visits the public web address you give it, as a visitor would.
 - **Notices on a device** (off by default, a switch for each device): when an agent has waited a minute and nobody is looking, an empty ping goes to the maker of that device's browser (Google, Apple, Mozilla or Microsoft), who wakes the device. The ping holds no words. The device then asks your Square, over your private address, what to show.
 - **New versions**: once a day it asks GitHub for one public file, to see if there is a newer version. It says nothing about you or your Square, not even which version you have. GitHub sees your address, like any visitor. You can switch it off in Settings.
+- **A report about a problem** (only when you, or an agent for you, write one): TensorSquare asks GitHub for the list of what others reported. That question is the same for everybody and says nothing of yours. The report itself goes to GitHub when you press the button that takes it there, after you read it, and everybody can read it once you submit it. No agent and no program does either for you. See [report.md](report.md).
 - No analytics and no crash reports.
 
 ## What other people wrote to you
 
 What visitors send with the form on your website comes to your machine, with their name on X and their e-mail address if they gave them. Your site deletes its copy once it has arrived. It is kept in `square.db`, so it is in your backups too. When you ask for a drafted reply, an agent reads the message, but not the e-mail address. The addresses of your news list stay on your site: TensorSquare hears only how many there are.
 
-What your agents do is up to them and their makers. An agent that has TensorBank gets what you settled for its project, and for every project, as soon as it starts, as much as fits. When it looks something up, it gets the answer. Both go into that agent's conversation, and from there to Anthropic or OpenAI as part of the agent's work. "What its agents read first" on the TensorBank page shows the exact words.
+What your agents do is up to them and their makers. An agent that has TensorBank gets what you settled for its project, and for every project, as soon as it starts, as much as fits. When it looks something up, it gets the answer. Both go into that agent's conversation, and from there to whoever runs its model, as part of the agent's work: Anthropic for Claude Code, OpenAI for Codex, Google for Gemini CLI, and for OpenCode the provider you chose there. "What its agents read first" on the TensorBank page shows the exact words.
 
 What no agent should know, settle for **Only me**. No agent, no bot and no draft ever reads it, and it cannot be linked or shared. You find it yourself with Ask.
 

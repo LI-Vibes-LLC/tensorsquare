@@ -39,6 +39,11 @@ export class Guides {
       }).filter((p) => p.text.length > 40);
     });
   }
+  /** The parts of one guide that share at least two rare words with this, the nearest first. For something that has to fit, and not only come nearest. */
+  near(text: string, file: string, most = 2): { title: string; text: string }[] {
+    const want = [...new Set(terms(text))], parts = this.all().filter((p) => p.file === file && p.title.includes(': ')); // not what stands above the first heading
+    return parts.map((p) => ({ p, n: want.filter((w) => p.bag.has(w) && parts.filter((x) => x.bag.has(w)).length <= Math.max(1, parts.length / 3)).length })).filter((x) => x.n >= 2).sort((a, b) => b.n - a.n).filter((x, _, l) => x.n > l[0]!.n * 0.6).slice(0, most).map(({ p }) => ({ title: p.title.replace(/^[^:]+: /, ''), text: p.text }));
+  }
   /** `least`: how much of the question something has to share. */
   find(question: string, guides = 2, most = 6): Found {
     const want = [...new Set(terms(question))], parts = this.all();

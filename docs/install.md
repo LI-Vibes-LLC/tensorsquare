@@ -4,7 +4,7 @@ The shortest way is to let an agent do it with you: [setup-prompt.md](setup-prom
 
 ## What you need
 
-- A Linux machine that stays on: a small server, or a computer at home. Tested on **Ubuntu 24.04 LTS** (x64). ARM should work but has not been tested.
+- A Linux machine that stays on: a small server, or a computer at home. Tested on **Ubuntu 24.04 LTS** and **26.04 LTS** (x64), also with the settings that [T3OS](https://github.com/pingdotgg/t3os) writes on 26.04. ARM should work but has not been tested.
 - Your everyday account on it. **No admin rights**, no sudo.
 - About 400 MB of free disk space, and internet for the download of Node.
 - `curl` or `wget`. Ubuntu servers have `curl`; if not: `sudo apt install curl`.
@@ -33,6 +33,12 @@ bash install.sh
 Without internet for GitHub: put the two files of a version (`tensorsquare-update.json` and `tensorsquare-<version>.tar.gz`) into one folder and name the first: `TS_UPDATE_URL=/full/path/tensorsquare-update.json bash tensorsquare-install.sh`. They are checked in the same way.
 
 On a small server it took 9 seconds.
+
+Want to know first what it would do? This looks, changes nothing, and prints one plan, with every line that needs `sudo`:
+
+```sh
+bash tensorsquare-install.sh --plan
+```
 
 ## What it does, step by step
 

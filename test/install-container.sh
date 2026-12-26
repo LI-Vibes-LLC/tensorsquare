@@ -1,44 +1,46 @@
 #!/usr/bin/env bash
-# Tries install.sh for real in throwaway Ubuntu 24.04 containers (rootless Podman), one with a service manager and one
+# Tries install.sh for real in throwaway Ubuntu containers (rootless Podman), one with a service manager and one
 # without. Rootless Podman cannot run systemd itself unless the host delegates cgroups to this account (systemd stops
 # with "Failed to create /init.scope control group: Permission denied"), so the first container uses a stand-in
 # systemctl that really starts and stops each unit's ExecStart, and real systemd checks the unit files (systemd-analyze).
 # Nothing on the host changes: no ports are published, and the containers and images are removed at the end.
 #   bash test/install-container.sh <app.tgz> [<work folder>]
+# UBUNTU=26.04 tries that one in place of 24.04. Both are run before a release, and they can run side by side, each in a work folder of its own.
 # app.tgz: this folder packed as app/... (tar -czf app.tgz --exclude=.git app). Needs internet (Node and apt).
 set -uo pipefail
 TGZ="$(readlink -f "$1")"
 W="$(readlink -f "${2:-$PWD}")"
 P="podman --cgroup-manager=cgroupfs --events-backend=file"
-SD=next-a-sd PLAIN=next-a-plain
+UBUNTU="${UBUNTU:-24.04}"
+SD="next-a-sd-$UBUNTU" PLAIN="next-a-plain-$UBUNTU"
 pass=0 fail=0
 ok() { printf 'PASS  %s\n' "$*"; pass=$((pass + 1)); }
 bad() { printf 'FAIL  %s\n' "$*"; fail=$((fail + 1)); }
 check() { local what="$1"; shift; if "$@"; then ok "$what"; else bad "$what"; fi; }
 
 cd "$W"
-if [ "${KEEP_IMAGES:-}" != 1 ] || ! $P image exists localhost/next-a-ubuntu-sd:1; then
-cat > Containerfile.sd <<'EOF'
-FROM docker.io/library/ubuntu:24.04
+if [ "${KEEP_IMAGES:-}" != 1 ] || ! $P image exists "localhost/next-a-ubuntu-sd:$UBUNTU"; then
+cat > Containerfile.sd <<EOF
+FROM docker.io/library/ubuntu:$UBUNTU
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends systemd systemd-sysv dbus dbus-user-session libpam-systemd curl ca-certificates iproute2 && rm -rf /var/lib/apt/lists/*
 RUN useradd -m -s /bin/bash owner && mkdir -p /var/lib/systemd/linger && touch /var/lib/systemd/linger/owner
 STOPSIGNAL SIGRTMIN+3
 CMD ["/sbin/init"]
 EOF
-cat > Containerfile.plain <<'EOF'
-FROM docker.io/library/ubuntu:24.04
+cat > Containerfile.plain <<EOF
+FROM docker.io/library/ubuntu:$UBUNTU
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN useradd -m -s /bin/bash owner
 EOF
-$P build -q -t localhost/next-a-ubuntu-sd:1 -f Containerfile.sd . > /dev/null
-$P build -q -t localhost/next-a-ubuntu-plain:1 -f Containerfile.plain . > /dev/null
+$P build -q -t "localhost/next-a-ubuntu-sd:$UBUNTU" -f Containerfile.sd . > /dev/null
+$P build -q -t "localhost/next-a-ubuntu-plain:$UBUNTU" -f Containerfile.plain . > /dev/null
 fi
 # One by one, and looked at after: a container left by an earlier run would be tried with its old files.
 clear_away() { for c in "$SD" "$PLAIN"; do $P rm -f "$c" > /dev/null 2>&1; ! $P container exists "$c" || { echo "FAIL  the container $c of an earlier run could not be removed"; exit 1; }; done; }
 clear_away
 
 # --- With a service manager --------------------------------------------------------------------------------------------------
-$P run -d --name "$SD" localhost/next-a-ubuntu-sd:1 sleep infinity > /dev/null
+$P run -d --name "$SD" "localhost/next-a-ubuntu-sd:$UBUNTU" sleep infinity > /dev/null
 U() { $P exec -u owner -w /home/owner -e PATH=/home/owner/.local/bin:/usr/local/bin:/usr/bin:/bin "$SD" bash -c "$1"; }
 R() { $P exec "$SD" bash -c "$1"; }
 mkdir -p fakes
@@ -141,6 +143,13 @@ $P cp fakes/tailscale "$SD:/home/owner/.local/bin/tailscale"
 R 'chown -R owner: /home/owner/.local && chmod 755 /home/owner/.local/bin/t3 /home/owner/.local/bin/tailscale'
 U 'sha256sum .t3/service.env .local/bin/t3 .local/bin/tailscale > before.sha'
 
+# The plan comes first, and nothing is changed for it.
+U 'bash src/install.sh --plan > plan0.log 2>&1'; rc=$?
+check "the plan exits 0 and writes nothing" bash -c "[ $rc = 0 ] && ! $P exec $SD test -e /home/owner/.tensorsquare && ! $P exec $SD test -e /home/owner/.config/systemd"
+check "it names the line for the phone as it will be run (443 taken, so 8444), and who does what" U "grep -qx '      sudo tailscale serve --bg --https=8444 http://127.0.0.1:7777' plan0.log && grep -qx 'Your agent' plan0.log && grep -qx 'You' plan0.log && grep -qx 'Say “go”, or what should be different.' plan0.log && tail -1 plan0.log | grep -q '^(For your agent, after the go: tensorsquare setup skip '"
+check "as root, or where it cannot run, there is no plan" R 'cd /home/owner && ! bash src/install.sh --plan > /dev/null 2>&1'
+U 'cat plan0.log' | sed 's/^/    | /'
+
 # A broken download is refused, then the next run finishes it: the partial file is garbage, so the resumed file fails.
 U 'mkdir -p .tensorsquare/downloads && head -c 300000 /dev/urandom > .tensorsquare/downloads/node-v24.24.0-linux-x64.tar.gz.part'
 U 'bash src/install.sh > run0.log 2>&1'; rc=$?
@@ -157,6 +166,13 @@ check "it listens on 127.0.0.1 only" R "ss -Htln | awk '{print \$4}' | grep -q '
 check "the end of the install shows a pairing code" U "grep -Eq 'Pairing code: +[A-Z2-9]{5}-[A-Z2-9]{5}' run1.log"
 check "the link beside it opens now, and not only after the Tailscale line was run" U "grep -Eq 'In one click: +http://127.0.0.1:7777/#pair=' run1.log"
 check "and the exact Tailscale command (443 taken, so 8444)" U "grep -q 'sudo tailscale serve --bg --https=8444 http://127.0.0.1:7777' run1.log"
+U 'bash src/install.sh --plan > plan1.log 2>&1; tensorsquare setup plan > plan2.log 2>&1'
+check "installed, the plan is what is left, and its line is the one that was said before" U "cmp -s <(grep -v '^$\|^==\|Ubuntu' plan1.log) <(grep -v '^$\|^==\|Ubuntu' plan2.log) && grep -qx '      sudo tailscale serve --bg --https=8444 http://127.0.0.1:7777' plan2.log && ! grep -q 'Installs TensorSquare' plan2.log"
+U 'cat plan2.log' | sed 's/^/    | /'
+check "the plan leaves nothing behind, not even what Node worked out" U 'c() { find .tensorsquare/ -type f | sort | sha256sum; }; b="$(c)"; tensorsquare setup plan > /dev/null; [ "$b" = "$(c)" ]'
+check "its last line puts away what stays off, and says what is next" U 'l="$(sed -n "s/^(For your agent, after the go: \\(.*\\))$/\\1/p" plan2.log)"; [[ "$l" == "tensorsquare setup skip "* ]] && $l > go.log 2>&1 && grep -q "^  left " go.log && ! tensorsquare setup plan | grep -q "Stays off" && tensorsquare setup again > /dev/null'
+check "with nothing running nothing is put away, and that is said" U 'tensorsquare stop > /dev/null && ! tensorsquare setup skip nights > skip.log 2>&1 && grep -q "is not running" skip.log && tensorsquare setup plan | grep -q "Start it first" && tensorsquare start > /dev/null && ! tensorsquare setup | grep -q "^  left "'
+check "doctor --share names no folder, machine or address, also when the settings are broken" U 'tensorsquare doctor --share > share.log 2>&1; grep -q "TensorSquare 0" share.log && grep -q "it answers at http://127.0.0.1:7777" share.log && ! grep -q "/home/owner\|$(uname -n)\|ts.net" share.log && cp .tensorsquare/config.env c.env && echo "TS_PUBLIC_ORIGIN=\"https://orchid.private.example\"" >> .tensorsquare/config.env; ! tensorsquare doctor --share > share2.log 2>&1; cp c.env .tensorsquare/config.env; grep -q "(line [0-9]*)" share2.log && ! grep -q "orchid\|/home/owner" share2.log'
 check "T3 Code and Tailscale files unchanged" U 'sha256sum -c --quiet before.sha'
 check "T3 Code never run; Tailscale only asked for status" U '! [ -e t3.calls ] && ! grep -qv "status --json" tailscale.calls'
 check "folders and key are yours alone" U '[ "$(stat -c %a .tensorsquare)" = 700 ] && [ "$(stat -c %a .tensorsquare/data)" = 700 ] && [ "$(stat -c %a .tensorsquare/data/keys/backup.key)" = 600 ] && [ "$(stat -c %a .tensorsquare/data/run/control.sock)" = 600 ]'
@@ -445,7 +461,7 @@ check "uninstall removes only the marked units and keeps the other one" bash -c 
 U 'systemctl --user stop tensorsquare.service; rm -f .config/systemd/user/tensorsquare.service'
 
 # --- Without systemd ------------------------------------------------------------------------------------------------
-$P run -d --name "$PLAIN" localhost/next-a-ubuntu-plain:1 sleep infinity > /dev/null
+$P run -d --name "$PLAIN" "localhost/next-a-ubuntu-plain:$UBUNTU" sleep infinity > /dev/null
 V() { $P exec -u owner -w /home/owner -e PATH=/home/owner/.local/bin:/usr/local/bin:/usr/bin:/bin "$PLAIN" bash -c "$1"; }
 $P cp "$TGZ" "$PLAIN:/home/owner/app.tgz"
 $P exec "$PLAIN" chown owner: /home/owner/app.tgz
@@ -453,6 +469,8 @@ V 'tar -xzf app.tgz && mv app src'
 # Tailscale with every port the installer would suggest already served by something else.
 $P cp fakes/tailscale "$PLAIN:/home/owner/tailscale"
 $P exec "$PLAIN" bash -c 'mkdir -p /home/owner/.local/bin && mv /home/owner/tailscale /home/owner/.local/bin/tailscale && chmod 755 /home/owner/.local/bin/tailscale && echo "{\"TCP\":{\"443\":{},\"8444\":{},\"8445\":{},\"8446\":{}}}" > /home/owner/serve.json && chown -R owner: /home/owner'
+V 'bash src/install.sh --plan > plan0.log 2>&1'; rc=$?
+check "without systemd and without a free port the plan says so, and has no line with sudo" bash -c "[ $rc = 0 ] && $P exec $PLAIN grep -q 'has no background service' /home/owner/plan0.log && $P exec $PLAIN grep -q '8445 and 8446 all serve something else' /home/owner/plan0.log && ! $P exec $PLAIN grep -q 'sudo' /home/owner/plan0.log && ! $P exec $PLAIN test -e /home/owner/.tensorsquare"
 # A data folder of its own, given on the first install: every later step must use it.
 V 'TS_DATA=/home/owner/mydata bash src/install.sh > run1.log 2>&1'; rc=$?
 check "install without systemd exits 0 and says how to start by hand" bash -c "[ $rc = 0 ] && $P exec $PLAIN grep -q 'This machine has no systemd' /home/owner/run1.log && $P exec $PLAIN grep -q 'start --background' /home/owner/run1.log"
@@ -480,7 +498,7 @@ check "an upgrade with its own data folder backs that folder up first" bash -c "
 check "a restore with no erased list anywhere says what that means" V 'mkdir -p nm alone && cp "$(ls mydata/backups/*.tsbk | tail -1)" alone/ && TS_DATA=/home/owner/nm TS_BACKUP_KEY=/home/owner/mydata/keys/backup.key .tensorsquare/node/bin/node --disable-warning=ExperimentalWarning .tensorsquare/app/bin/cli.ts restore alone/*.tsbk | grep -q "No whole history of this backup was found"'
 # A restore that was cut off: nothing may start until it is finished.
 check "start refuses while a restore is cut off" V 'mkdir -p mydata/.restore && echo "{\"v\":2,\"from\":\"/x.tsbk\"}" > mydata/.restore/journal.json && ! tensorsquare start --here > cut.log 2>&1 && grep -q "restore was cut off" cut.log && rm mydata/.restore/journal.json'
-check "the demo starts with made-up data" V '(timeout 8 tensorsquare demo > demo.log 2>&1 &) ; sleep 6; curl -fsS -o /dev/null http://127.0.0.1:7790/ && grep -q "example data" demo.log'
+check "the demo starts with made-up data" V '(timeout 100 tensorsquare demo > demo.log 2>&1 &) ; for i in $(seq 160); do curl -fsS -o /dev/null http://127.0.0.1:7790/ 2>/dev/null && break; sleep .5; done; curl -fsS -o /dev/null http://127.0.0.1:7790/ && grep -q "example data" demo.log; rc=$?; [ $rc = 0 ] || { echo "after $i looks:"; tail -20 demo.log; ps axo pid,etimes,args | tail -8; }; pkill -f "[s]rc/demo.ts"; exit $rc'
 V 'cd src && ~/.tensorsquare/node/bin/node --test --test-reporter=spec test/*.test.ts > ../tests.log 2>&1'; rc=$?
 check "the app's own tests pass on Linux, none skipped" bash -c "[ $rc = 0 ] && $P exec $PLAIN grep -q 'skipped 0' /home/owner/tests.log"
 V 'grep -E "✖|ℹ (pass|fail|skipped)" tests.log' | sed 's/^/    | /'
@@ -496,7 +514,7 @@ check "uninstalling stops a copy started by hand, deletes only what it made and 
 check "with no service manager, our unit files go anyway and it says what it could not tell" V '! ls .config/systemd/user/tensorsquare* 2>/dev/null && grep -q "could not be reached" un.log'
 
 clear_away
-[ "${KEEP_IMAGES:-}" = 1 ] || $P rmi -f localhost/next-a-ubuntu-sd:1 localhost/next-a-ubuntu-plain:1 > /dev/null
+[ "${KEEP_IMAGES:-}" = 1 ] || $P rmi -f "localhost/next-a-ubuntu-sd:$UBUNTU" "localhost/next-a-ubuntu-plain:$UBUNTU" > /dev/null
 echo
 echo "$pass passed, $fail failed"
 [ "$fail" = 0 ]

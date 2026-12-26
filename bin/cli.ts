@@ -93,7 +93,7 @@ async function main(cmd: string, args: string[]): Promise<number> {
     case 'setup': {
       // What is done and the one next step. For a person, and with --json for an agent that walks one through it.
       const [what = '', which = ''] = args.filter((a) => !a.startsWith('--')), asJson = args.includes('--json');
-      if (!['', 'link', 'skip', 'again'].includes(what)) throw new UserError('Write it like this: tensorsquare setup [link | skip <step> | again] [--json]');
+      if (!['', 'plan', 'link', 'skip', 'again'].includes(what)) throw new UserError('Write it like this: tensorsquare setup [plan | link | skip <step>,<step> | again] [--json]');
       if (what === 'link') {
         const r = (await ask('POST', '/setup/link')) as { expiresAt: number; links: { where: Door['where']; url: string }[]; note: string | null };
         if (asJson) console.log(JSON.stringify(r, null, 2));
@@ -105,10 +105,12 @@ async function main(cmd: string, args: string[]): Promise<number> {
         return 0;
       }
       const s = (await ask('POST', what === 'skip' ? `/setup/skip?step=${encodeURIComponent(which)}` : what === 'again' ? '/setup/again' : '/setup').catch((e) => {
-        if (!(e instanceof NotRunning)) throw e;
-        return { version, address: `http://127.0.0.1:${port}`, steps: [{ step: 'runs', title: 'Start it', done: false, skipped: false, say: 'TensorSquare is installed and not running.', run: { command: 'tensorsquare start --background', sudo: false }, why: 'Everything else builds on this. If it does not start: tensorsquare doctor' }], next: 'runs', left: 1 };
+        // What should be written down is not written down by anybody while nothing runs.
+        if (!(e instanceof NotRunning) || what === 'skip' || what === 'again') throw e;
+        return { version, address: `http://127.0.0.1:${port}`, steps: [{ step: 'runs', title: 'Start it', done: false, skipped: false, say: 'TensorSquare is installed and not running.', run: { command: 'tensorsquare start --background', sudo: false }, why: 'Everything else builds on this. If it does not start: tensorsquare doctor' }], next: 'runs', left: 1, plan: 'TensorSquare is installed and does not run, so nobody can say what is left. Start it first: tensorsquare start --background' };
       })) as SetupState;
       if (asJson) return console.log(JSON.stringify(s, null, 2)), 0;
+      if (what === 'plan') return console.log(!s.plan ? 'Nothing is left to do.' : s.steps[0]?.done ? `What is left on this machine, in one plan. Nothing has been changed for it yet.\n\n${s.plan}` : s.plan), 0;
       console.log(`TensorSquare ${s.version} at ${s.address}\n`);
       for (const x of s.steps) console.log(`  ${x.done ? 'done ' : x.skipped ? 'left ' : x.step === s.next ? 'next ' : '     '} ${x.title}${x.done ? `. ${x.say}` : x.skipped ? ' (not needed)' : ''}`);
       const n = s.steps.find((x) => x.step === s.next);
@@ -466,7 +468,7 @@ main(process.argv[2] ?? '', process.argv.slice(3)).then(
   (code) => process.exit(code),
   (e) => {
     if (e instanceof NotRunning) {
-      console.error('TensorSquare is not running. Start it with: tensorsquare start');
+      console.error('TensorSquare is not running. Start it with: tensorsquare start --background');
       process.exit(3);
     }
     console.error(e instanceof UserError ? e.message : `Something went wrong: ${(e as Error).message}`);

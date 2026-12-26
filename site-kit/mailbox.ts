@@ -188,7 +188,8 @@ export async function vote(request: Request, env: Env, data: Files): Promise<Res
 /** The form's fields with their limits. The same as on the page that holds the form. */
 export const FIELDS = { kind: 20, subject: 200, message: 8000, install: 20, version: 120, email: 254, handle: 100 } as const;
 export const FORM_KINDS = ['bug', 'feature', 'question', 'other', 'test'] as const;
-const INSTALLS = ['systemd-vps', 'container', 'railway', 'fly', 'clone', 'not-sure'] as const;
+/** How somebody runs it, the same choices as in the form for bugs on GitHub: with the background service, started by hand, from the source folder, the old version 0.1, not sure. Anything else is left out, and the message still arrives. */
+export const INSTALLS = ['linux-service', 'linux-by-hand', 'source', 'version-0-1', 'not-sure'] as const;
 const FORM_MAX = 16 * 1024;
 const UUID7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 /** Every answer of the form. The site can hand in its own words. */

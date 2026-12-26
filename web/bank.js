@@ -1,5 +1,5 @@
 // TensorBank: one question, one answer, where it came from, and what it replaced.
-import { kindOf, rulesIn, settleAll, titleOf, valueOf } from './rules.js';
+import { kindOf, rulesIn, settleAll, titleOf, valueAfter, valueOf } from './rules.js';
 import { ago, api, aside, btn, chip, confirm, day, field, forget, h, icon, onHeld, open, paint, plural, press, setAside, setTyped, snap, start, toast, typed } from './ui.js';
 
 export const LEVEL = { settled: 'Settled', said: 'You said it', seen: 'Seen in a result', agent: 'An agent said it', outside: 'From outside' };
@@ -236,7 +236,8 @@ export function settleThis(ctx, sentence) {
   for (const [k, v] of [['t', t], ['s', titleOf(t)], ['k', kindOf(t)], ['v', valueOf(t)]]) setTyped(`se:new:${k}`, v);
   settle(ctx, {});
 }
-const PARTS = ['p', 'k', 's', 't', 'v', 'e', 'd', 'a', 'b', 'w'], NEW = PARTS.map((k) => `se:new:${k}`), SAYS = ['t', 'e', 'w', 'a'].map((k) => `se:new:${k}`);
+// "m": the owner wrote in the box of the value themselves, also when they emptied it. From then on nothing is guessed there.
+const PARTS = ['p', 'k', 's', 't', 'v', 'm', 'e', 'd', 'a', 'b', 'w'], NEW = PARTS.map((k) => `se:new:${k}`), SAYS = ['t', 'e', 'w', 'a'].map((k) => `se:new:${k}`);
 export function settle(ctx, f, note = null) {
   const ps = ctx.S.data.bank?.projects ?? [], fresh = f.id && !f.replacing, isNew = !f.id;
   // Words typed here belong to this one thing (a change of this fact, settling this suggestion, or something new) and
@@ -246,7 +247,7 @@ export function settle(ctx, f, note = null) {
   // For something new it is looked up when it is settled, and the owner is asked before it is replaced.
   let standing = f.replacing ? f : f.status === 'suggested' ? f.standing ?? null : null;
   // The dialog starts from the suggestion, and from what stands where the suggestion says nothing: its exception stays.
-  const pre = { v: f.value ?? standing?.value ?? '', e: f.exception ?? standing?.exception ?? '', d: (f.due ?? standing?.due) != null ? ymd(f.due ?? standing.due) : '' };
+  const pre = { v: f.value ?? valueAfter(standing, f.statement ?? ''), e: f.exception ?? standing?.exception ?? '', d: (f.due ?? standing?.due) != null ? ymd(f.due ?? standing.due) : '' };
   const begin = () => { start(K('p'), f.project ?? (only || EVERY)); start(K('k'), f.kind ?? 'decision'); start(K('s'), f.subject ?? ''); start(K('t'), f.statement ?? ''); start(K('v'), pre.v); start(K('e'), pre.e); start(K('d'), pre.d); start(K('w'), f.replacing ? '' : f.because ?? ''); if (isNew) start(K('a'), ''); };
   begin();
   // Other ways to ask, which an agent may have written. They steer questions here, so the owner sees them before settling. `null`: not read yet.
@@ -264,11 +265,13 @@ export function settle(ctx, f, note = null) {
   };
   // Something new takes one sentence. What it is about, its kind and its value are read from it, and stand under "More" to be changed.
   const from = (t) => ({ s: titleOf(t), k: t.trim() ? kindOf(t) : 'decision', v: valueOf(t) }), keptAs = () => (typed(K('t'), '').trim() ? `${KIND[typed(K('k'))]} about “${typed(K('s'), '') || titleOf(typed(K('t')))}”${typed(K('v'), '') ? `, ${typed(K('v'))}` : ''}` : 'title, value, exception, reason');
-  let last = from(typed(K('t'), '')), wide = false;
+  // A change of the sentence takes its value along, as long as the owner did not write one there.
+  const goes = () => valueAfter({ statement: f.statement, value: pre.v }, typed(K('t'), ''));
+  let last = isNew ? from(typed(K('t'), '')) : { v: goes() }, wide = false;
   const guess = (body) => {
-    const now = from(typed(K('t'), ''));
+    const now = isNew ? from(typed(K('t'), '')) : { v: goes() };
     // Only what the owner did not write there themselves.
-    for (const k of ['s', 'k', 'v']) if (['', last[k]].includes(typed(K(k), ''))) { setTyped(K(k), now[k]); const e = body.querySelector(`[data-keep="${K(k)}"]`); if (e) e.value = now[k]; }
+    for (const k of Object.keys(now)) if (!(k === 'v' && typed(K('m'), '')) && (isNew ? ['', last[k]] : [last[k]]).includes(typed(K(k), ''))) { setTyped(K(k), now[k]); const e = body.querySelector(`[data-keep="${K(k)}"]`); if (e) e.value = now[k]; }
     last = now;
     const l = body.querySelector('.kept-as');
     if (l) l.textContent = keptAs();
@@ -286,6 +289,8 @@ export function settle(ctx, f, note = null) {
       const was = snap(all), said = Object.fromEntries(PARTS.map((k) => [k, typed(K(k), '')])), kept = keeps(), mine = asked();
       // Only what the owner changed is sent; left out, a value, an exception or a date stays as it is.
       const changed = (k) => (String(said[k]) === String(kept[k]) ? undefined : said[k]);
+      // Beside other words than those that stand, the value is said as the box shows it, so nobody else has to work it out.
+      const value = said.m || f.status === 'suggested' || (!isNew && said.t !== (standing ?? f).statement) ? said.v : changed('v');
       const due = said.k === 'promise' ? (said.d === kept.d ? undefined : said.d ? dueAt(said.d) : '') : kept.d ? '' : undefined;
       let ways = mine, on = standing, seen = rev;
       if (isNew) {
@@ -307,7 +312,7 @@ export function settle(ctx, f, note = null) {
       try {
         // Settling a suggestion names it, so it closes as accepted and Undo opens it again. What it replaces is named too:
         // if that changed meanwhile, nothing is settled and the dialog shows what stands now.
-        r = await api('bank/settle', { project: said.p, kind: said.k, subject: said.s, statement: said.t, value: changed('v'), exception: changed('e'), because: said.w || (f.replacing && said.t === f.statement ? f.because ?? undefined : undefined), due, replaces: f.replacing || f.status === 'suggested' ? f.id : undefined, standing: on?.id ?? null, ...rests(f), asks: ways, asksRev: seen });
+        r = await api('bank/settle', { project: said.p, kind: said.k, subject: said.s, statement: said.t, value, exception: changed('e'), because: said.w || (f.replacing && said.t === f.statement ? f.because ?? undefined : undefined), due, replaces: f.replacing || f.status === 'suggested' ? f.id : undefined, standing: on?.id ?? null, ...rests(f), asks: ways, asksRev: seen });
       } catch (e) {
         if (e.status !== 409) throw e;
         note = e.message;
@@ -329,14 +334,14 @@ export function settle(ctx, f, note = null) {
       answer = null;
       await ctx.load('bank', 'learn');
     }) });
-    const more = () => [h('div.two', null, field('About', h('input', { keep: K('s'), required: !isNew, maxLength: 120, placeholder: 'Launch price', readOnly: !!f.replacing })), field('The value, if there is one', h('input', { keep: K('v'), maxLength: 120, placeholder: '$29' })), field('Kind', h('select', { keep: K('k'), value: 'decision', onchange: draw }, Object.entries(KIND).map(([k, n]) => h('option', { value: k }, n)))), typed(K('k')) === 'promise' && field('Due', h('input', { keep: K('d'), type: 'date' }))),
+    const more = () => [h('div.two', null, field('About', h('input', { keep: K('s'), required: !isNew, maxLength: 120, placeholder: 'Launch price', readOnly: !!f.replacing })), field('The value, if there is one', h('input', { keep: K('v'), oninput: () => setTyped(K('m'), '1'), maxLength: 120, placeholder: '$29' })), field('Kind', h('select', { keep: K('k'), value: 'decision', onchange: draw }, Object.entries(KIND).map(([k, n]) => h('option', { value: k }, n)))), typed(K('k')) === 'promise' && field('Due', h('input', { keep: K('d'), type: 'date' }))),
       field('Except', h('input', { keep: K('e'), maxLength: 300, placeholder: 'Anyone who signed up before December keeps $24' }), 'An exception always travels with the decision'), field('Because', h('input', { keep: K('w'), maxLength: 300, placeholder: 'Nobody bought the cheaper plan' }), 'Optional. The reason, for you in a year and for an agent in a case nobody thought of')];
     const others = () => lines && h('details.asks', { open: shown, ontoggle: (e) => { shown = e.currentTarget.open; } }, h('summary', null, lines.length ? `Other ways to ask (${lines.length})` : 'Other ways to ask'), h('textarea', { keep: K('a'), rows: 3, maxLength: 1300, 'aria-label': 'Other ways to ask, one on each line', placeholder: 'How much do we charge?' }), h('small', null, `${fresh && lines.length ? 'Written by whoever suggested this. Take out what does not fit. ' : ''}One on each line, up to six. They help you find this in other words, and are never given out as an answer.`));
     const draw = () => paint(body, h('h2', null, f.replacing ? 'Change it' : fresh ? 'Settle it' : 'Settle something'), h('p.muted', null, 'What it replaces is kept, marked as old.'),
       note && h('p.badtext', null, note),
       isNew && aside('settle', NEW, SAYS, () => { begin(); last = from(typed(K('t'), '')); draw(); }),
       !f.replacing && standing && h('p.replaces', null, h('b', null, 'It replaces: '), standing.statement, standing.exception ? ` Except: ${standing.exception}` : ''),
-      field('In one sentence', h('textarea', { keep: K('t'), rows: 2, required: true, maxLength: 400, placeholder: isNew ? 'The free trial lasts 14 days' : '', oninput: () => isNew && guess(body) })),
+      field('In one sentence', h('textarea', { keep: K('t'), rows: 2, required: true, maxLength: 400, placeholder: isNew ? 'The free trial lasts 14 days' : '', oninput: () => guess(body) })),
       field('Project', h('select', { keep: K('p'), value: 'general', disabled: !!f.id, onchange: draw }, [{ key: EVERY, name: 'Every project' }, { key: ME, name: 'Only me' }, ...ps.filter((p) => p.key !== EVERY && p.key !== ME)].map((p) => h('option', { value: p.key }, p.key === 'general' ? 'General (chats without a project)' : p.name))), WHO[typed(K('p'))] ?? 'Its agents read it, and those of linked projects'),
       isNew ? h('details.asks', { open: wide, ontoggle: (e) => { wide = e.currentTarget.open; } }, h('summary', null, 'More: ', h('span.kept-as', null, keptAs())), more(), others()) : more(),
       !lines && h('p', { class: unread ? 'note' : 'muted' }, unread ? ['The other ways to ask did not load, and they decide which questions this answers. ', btn('Try again', () => { unread = null; draw(); read(); }, { f: 'asksagain' })] : 'Reading the other ways to ask'),

@@ -19,7 +19,7 @@ const press = async (el: any) => { assert.ok(el, 'the button is there'); tap(el)
 
 test('the address says what it is, and nobody calls one private that was not checked', async () => {
   const { addressSays: says } = await web('settings.js'), at = 'https://x.example';
-  assert.match(says({ address: at, addressIs: 'private' }), /Only your own devices reach it/);
+  assert.match(says({ address: at, addressIs: 'private' }), /Only devices in your Tailscale network reach it/);
   assert.match(says({ address: at, addressIs: 'public' }), /Everybody on the internet/);
   for (const is of ['unchecked', 'off', 'taken', null]) assert.ok(!/private|own devices/i.test(says({ address: at, addressIs: is })), String(is));
   assert.equal(says({ address: null }), 'Open on this computer only.');

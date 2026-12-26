@@ -295,13 +295,16 @@ export const ACTS: Record<string, Act> = {
   'copy/make': { area: 'doors', title: 'Make a backup now', also: 'backup copy save' },
   'updates/look': { area: 'doors', title: 'Look for a new version now' },
   'updates/install': { area: 'doors', begins: true, title: 'Install the version that is ready', with: { version: '*its number, from look updates' }, word: 'the app goes away for a moment and comes back as another version', also: 'update upgrade' },
+  'updates/quiet': { area: 'doors', title: 'Mention this new version no more', with: { version: '*its number, from look updates', on: ['bool', 'true: agents may mention it again'] }, also: 'remind notice nag stop tell' },
   'updates/back': { area: 'doors', begins: true, title: 'Go back to an older version that is kept here', with: { version: '*the older version, from look updates', seen: ['stamp', '*seen, from look wayback'] }, word: 'the app goes away for a moment and comes back as an older version', also: 'rollback roll back downgrade undo update previous' },
+  'report/make': { area: 'settings', title: 'Write a report about a problem with TensorSquare, for the owner to read and send', with: { what: '*what was done, what was expected, and what happened instead', steps: '*the shortest steps that show it, numbered, with made-up data', area: 'screens, memory, connecting, agents, install, docs or unsure', logs: 'the lines that matter of what was printed', title: 'a short title' }, also: 'bug issue problem broken wrong does not work error crash feedback github' },
   'setup/skip': { area: 'settings', title: 'Leave out one step of the setup', with: { step: '*its name, from look setup' }, at: 'make' },
   'setup/again': { area: 'settings', title: 'Show the steps of the setup again that were left out', at: 'make' },
 };
 
 /** What stays the owner's own, whatever is set, and why. Said to an agent that asks for it. */
 export const ALONE: Record<string, string> = {
+  'report/drop': 'The owner reads it and says what becomes of it.',
   'question/undo': 'It takes back an answer within four seconds, while the owner looks at it.',
   'rights/set': 'What agents may do is for the owner to say.',
   'rights/answer': 'This yes is the owner’s own press.',
@@ -328,4 +331,5 @@ export const ALONE: Record<string, string> = {
 /** The same for what the screens read. */
 export const ALONE_READS: Record<string, string> = {
   pushkey: 'It is about the very device the owner holds.',
+  report: 'What was taken out of it says what is private here. The owner reads it at #report.',
 };

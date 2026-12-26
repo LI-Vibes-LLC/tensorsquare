@@ -3,7 +3,7 @@
 // secret-named assignments that look like credentials, passwords inside URLs, and cookie and auth headers.
 // It is a net, not a proof: an unusual secret in plain prose can still get through.
 
-const KEYS: [string, RegExp][] = [
+export const KEYS: [string, RegExp][] = [
   ['private-key', /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY-----|$)/g],
   ['api-key', /\bsk-(?:proj-|ant-(?:api\d\d-)?|svcacct-|or-v1-)?[A-Za-z0-9_-]{20,}/g],
   ['aws-key', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g],

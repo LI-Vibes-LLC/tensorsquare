@@ -249,13 +249,13 @@ test('more than 300 new voters for one thing in ten minutes are asked to wait, t
 
 test('the form keeps its own fields only, and the Square gets them once', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 29, 15) });
-  const b = box(), r = await b.send(letter(1, { subject: '  Two \r\n lines ', message: ' One\r\nTwo\u0000\u202e ', install: 'container', version: '0.2', email: 'ana@example.com', role: 'admin', website: '' }));
+  const b = box(), r = await b.send(letter(1, { subject: '  Two \r\n lines ', message: ' One\r\nTwo\u0000\u202e ', install: 'linux-service', version: '0.2', email: 'ana@example.com', role: 'admin', website: '' }));
   assert.deepEqual([r.status, r.body], [200, { ok: true, code: 'stored' }]);
   await b.send(letter(2, { kind: 'test', handle: '@example_ana', install: 'moon' }));
   const m: Mail = (await b.mail()).body;
   assert.equal(mailProblem(m), null);
   assert.deepEqual(m.mail, [
-    { seq: 1, key: sending(1), kind: 'message', at: '2026-12-29T15:00:00Z', body: { kind: 'question', subject: 'Two lines', message: 'One\nTwo', install: 'container', version: '0.2', email: 'ana@example.com' } },
+    { seq: 1, key: sending(1), kind: 'message', at: '2026-12-29T15:00:00Z', body: { kind: 'question', subject: 'Two lines', message: 'One\nTwo', install: 'linux-service', version: '0.2', email: 'ana@example.com' } },
     { seq: 2, key: sending(2), kind: 'idea', at: '2026-12-29T15:00:00Z', body: { kind: 'test', subject: 'Subject 2', message: 'Message 2', handle: '@example_ana' } }]);
   await b.send(letter(3, { message: `${'x'.repeat(7999)}😀` }));
   assert.equal((await b.mail(2)).body.mail[0].body.message, 'x'.repeat(7999), 'cut, but not through the middle of a sign');

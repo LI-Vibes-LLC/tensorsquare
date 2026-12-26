@@ -4,6 +4,7 @@ import { ago, api, btn, chip, copy, day, field, forget, h, icon, open, paint, pr
 import { DEMO, trouble } from './make.js';
 import { keyCard } from './loop.js';
 import { siteCard } from './site.js';
+import { reportDialog } from './report.js';
 import { updatesCard } from './updates.js';
 import { agentsCard } from './agents.js';
 
@@ -91,7 +92,7 @@ export function settingsView(ctx) {
       h('div.acts', null, btn('Save a copy on this device', press(async () => { const c = await api('copy/make', {}), a = h('a', { href: `/copy?file=${encodeURIComponent(c.file)}`, download: '' }); document.body.append(a); a.click(); a.remove(); isThere(ctx, 'Your copy is on its way', [h('p', null, `Your browser saves it with your downloads. It holds everything up to ${new Date(c.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} today, and can take a while with many recordings.`), h('p', null, 'Keep it on another disk than your Square, and the key somewhere else again. Is it there, all of it?')], { file: c.file }); }), { main: !d.copied, f: 'copy' }), btn('Copy the key', press(async () => {
         const k = await api('copy/key', {}), took = await (async () => { await navigator.clipboard.writeText(k.key); return true; })().catch(() => false);
         isThere(ctx, 'The key of your backups', took ? h('p', null, 'It is on your clipboard. Paste it into your password manager now and save it there. Is it there?') : [h('p', null, 'Your browser did not allow copying. Select the key, copy it, and save it in your password manager:'), h('pre.token', null, k.key)], { seen: k.seen });
-      }), { main: !!d.copied && !d.keyKept, f: 'copykey' })), h('h3', null, 'Browsers that can open it'), h('ul.rows', null, d.sessions.map((x) => h('li.said', null, h('span.grow', null, h('b', null, x.name), h('small', null, `Since ${day(x.created_at)}, used ${ago(x.last_at)}`)), btn('Sign out', press(async () => { await api('sessions/end', { id: x.id }); if (!(await api('me')).paired) return void window.dispatchEvent(new Event('unpaired')); await ctx.load('settings'); }), { quiet: true, f: x.id })))), h('p.muted', null, 'To add one, type ', h('code', null, 'tensorsquare pair'), ' on this machine.')));
+      }), { main: !!d.copied && !d.keyKept, f: 'copykey' })), h('p', null, 'Something does not work? ', btn('Report a problem', press(() => reportDialog(ctx)), { quiet: true, f: 'report' })), h('h3', null, 'Browsers that can open it'), h('ul.rows', null, d.sessions.map((x) => h('li.said', null, h('span.grow', null, h('b', null, x.name), h('small', null, `Since ${day(x.created_at)}, used ${ago(x.last_at)}`)), btn('Sign out', press(async () => { await api('sessions/end', { id: x.id }); if (!(await api('me')).paired) return void window.dispatchEvent(new Event('unpaired')); await ctx.load('settings'); }), { quiet: true, f: x.id })))), h('p.muted', null, 'To add one, type ', h('code', null, 'tensorsquare pair'), ' on this machine.')));
 }
 /** Only the owner knows where something lies that left this browser. So it counts when they say so, and not when a button was pressed. */
 function isThere(ctx, title, words, what) {
@@ -100,7 +101,7 @@ function isThere(ctx, title, words, what) {
 /** The address, and what was seen of it a moment ago (src/t3look.ts). What nobody could check is not called private. */
 export function addressSays(d) {
   if (!d.address) return 'Open on this computer only.';
-  return `Your address: ${d.address}. ${{ private: 'Only your own devices reach it.', public: 'Everybody on the internet can reach its sign-in page, because Tailscale Funnel is on for it. “tensorsquare setup” on that machine names the line that changes it.', unchecked: 'Nobody on that machine can check whether it leads there, or who reaches it.', off: 'It does not lead to your Square now. “tensorsquare setup” on that machine says why.', taken: 'It leads to another program now. “tensorsquare setup” on that machine says what to do.' }[d.addressIs] ?? ''}`.trim();
+  return `Your address: ${d.address}. ${{ private: 'Only devices in your Tailscale network reach it.', public: 'Everybody on the internet can reach its sign-in page, because Tailscale Funnel is on for it. “tensorsquare setup” on that machine names the line that changes it.', unchecked: 'Nobody on that machine can check whether it leads there, or who reaches it.', off: 'It does not lead to your Square now. “tensorsquare setup” on that machine says why.', taken: 'It leads to another program now. “tensorsquare setup” on that machine says what to do.' }[d.addressIs] ?? ''}`.trim();
 }
 /** What the bot door is really doing, beside what the owner asked for. */
 export function doorSays(wanted, door, port) {

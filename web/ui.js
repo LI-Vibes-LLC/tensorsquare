@@ -317,7 +317,9 @@ export function open(content, o = {}) {
   const from = document.activeElement, was = from?.closest && document.body?.contains?.(from) ? stand(document.body) : null, d = h(`dialog.${o.side ? 'side' : o.full ? 'full' : 'box'}`, { 'aria-label': o.label ?? 'Dialog' });
   const close = () => d.close();
   d.addEventListener('close', () => { d.remove(); was && from.isConnected === false ? land(document.body, was) : from?.focus?.(); o.onclose?.(); });
-  d.addEventListener('click', (e) => { if (e.target === d) close(); });
+  // `holds`: something stands in it that is nowhere else. Then it goes with a press on a button that says so, and not with a click beside it or Escape.
+  d.addEventListener('click', (e) => { if (e.target === d && !o.holds?.()) close(); });
+  d.addEventListener('cancel', (e) => { if (o.holds?.()) { e.preventDefault(); toast('What you typed is only in this window. Press Close to throw it away.'); } });
   add(d, [content(close)]);
   $('#layer').append(d);
   d.showModal();

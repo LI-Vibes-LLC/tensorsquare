@@ -11,6 +11,8 @@ import { type Term, day, dayIn, endOfDay, flatten, format, holds, isStop, norm, 
 // Keys come from src/core/project.ts (a git remote such as github.com/owner/name, or a folder name). Lowercase, no spaces.
 import { Gaps, type Gap } from './gaps.ts';
 import { ownWords } from './own-words.ts';
+// @ts-expect-error: plain JavaScript with no type declarations, on purpose. The form asks the same rule while the owner types.
+import { valueAfter } from '../../web/rules.js';
 export { bankMigrations } from './schema.ts';
 export type { Answer, Change, Evidence, Fact, Hit } from './schema.ts';
 
@@ -36,7 +38,7 @@ interface FactInput {
   kind: Kind;
   subject: string;
   statement: string;
-  /** value, exception and due: left out keeps the one it replaces; null or '' clears it; anything else is the new one. */
+  /** value, exception and due: left out keeps the one it replaces; null or '' clears it; anything else is the new one. A value that only the old sentence said goes with it (valueAfter). */
   value?: string | null;
   exception?: string | null;
   /** The reason. Never taken over from the one it replaces. */
@@ -482,8 +484,8 @@ export class Bank {
     return { text: r.text, removed: r.count };
   }
 
-  /** What settling this does to what is there now. `closes`: what it takes the place of, all of it. `accepts`: the proposal it says yes to. `base`: where a value, an exception or a day comes from that nobody says anew. */
-  replacing(f: FactInput): { closes: Fact[]; accepts: Fact | null; base: Fact | null } {
+  /** What settling this does to what is there now. `closes`: what it takes the place of, all of it. `accepts`: the proposal it says yes to. `base`: where an exception or a day comes from that nobody says anew. `value`: the one it will have. */
+  replacing(f: FactInput): { closes: Fact[]; accepts: Fact | null; base: Fact | null; value: string | null } {
     const project = projectKey(f.project), v = this.written(f), target = v.replaces ? this.db.get('SELECT * FROM bank_facts WHERE id = ? AND project = ?', v.replaces, project) : null;
     if (v.replaces && !target) throw new UserError('Nothing to replace with that id in this project.', 404);
     // Conditional on the version the owner was looking at.
@@ -491,7 +493,8 @@ export class Bank {
     // A lesson stands alone: it replaces only the lesson it names, never one that sounds alike.
     const head = v.kind === 'lesson' ? null : this.db.get('SELECT * FROM bank_facts WHERE project = ? AND key = ? AND status = \'current\' ORDER BY valid_from DESC LIMIT 1', project, keyOf(v.subject));
     const named = target?.status === 'current' ? toFact(target) : null, accepts = target?.status === 'suggested' ? toFact(target) : null, closes = [...(named ? [named] : []), ...(head && head.id !== named?.id ? [toFact(head)] : [])];
-    return { closes, accepts, base: closes[0] ?? accepts };
+    const base = closes[0] ?? accepts;
+    return { closes, accepts, base, value: v.value !== undefined ? v.value : valueAfter(accepts?.value ? accepts : base, v.statement) || null };
   }
   /** The owner pressed Settle. A settled fact replaces the one in force on the same subject, and keeps its exception unless given a new one. */
   settle(f: FactInput): Fact {
@@ -500,14 +503,14 @@ export class Bank {
     const v = this.factInput(f);
     const fact = this.db.tx(() => {
       this.checkQuote(v.project, v.evidenceId, v.quote);
-      const { closes, accepts, base } = this.replacing(f), prev = closes[0] ?? null, newId = id('fa');
+      const { closes, accepts, base, value } = this.replacing(f), prev = closes[0] ?? null, newId = id('fa');
       const key = v.kind !== 'lesson' ? keyOf(v.subject) : v.replaces && prev?.kind === 'lesson' ? (prev as Fact & { key: string }).key : `lesson:${newId}`;
       // What the owner saw replaced must be what is replaced: another screen, or an agent, may have changed it since.
       if (v.standing !== undefined && (prev?.id ?? null) !== v.standing) {
         throw new UserError(prev ? `Something changed since you looked. In force now: "${prev.statement}"${prev.exception ? ` (except: ${prev.exception})` : ''}. Look at it, then settle again.` : 'Something changed since you looked: nothing is in force on that now. Look again, then settle.', 409);
       }
       // Left out keeps what it replaces (or what the accepted suggestion said); empty clears it.
-      const kept = { value: v.value === undefined ? (base?.value ?? null) : v.value, exception: v.exception === undefined ? (base?.exception ?? null) : v.exception, due: v.due === undefined ? (base?.due ?? null) : v.due };
+      const kept = { value, exception: v.exception === undefined ? (base?.exception ?? null) : v.exception, due: v.due === undefined ? (base?.due ?? null) : v.due };
       // Read before anything is closed: what the owner saw is what stood then.
       const from = accepts ?? prev;
       if (f.asksRev !== undefined && str(f.asksRev, 'asksRev', 60, { optional: true }) !== (from ? this.asksOf(from.id).rev : '')) throw new UserError('The other ways to ask changed since you opened this. Look at them, then settle again.', 409);
