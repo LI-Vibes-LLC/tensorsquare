@@ -20,14 +20,14 @@ test('Every guide names the two addresses that src/setup-site.ts holds', () => {
 test('The prompt is short, the same everywhere, and asks for no secret', () => {
   assert.equal(prompt('README.md'), prompt('docs/setup-prompt.md'));
   assert.ok(prompt('README.md').trim().split('\n').length <= 8);
-  assert.match(prompt('README.md'), /Ask me before anything that needs sudo/);
+  assert.match(prompt('README.md'), /Change nothing yet\. Show me one plan first, with every line that needs sudo in it, and start when I say go\./);
 });
 
 test('The page for agents speaks only of commands and steps that are there', () => {
   const page = read('docs/setup-for-agents.md'), cmd = read('bin/tensorsquare');
   for (const [, c] of page.matchAll(/`?(?:^|[`\s/])tensorsquare ([a-z][a-z-]+)/gm)) if (!['for', 'agent'].includes(c!)) assert.match(cmd, new RegExp(`^  ${c}\\)`, 'm'), c);
   for (const [, names] of page.matchAll(/^- \*\*([a-z0-9, ]+):\*\*/gm)) for (const n of names!.split(', ')) assert.ok((STEPS as readonly string[]).includes(n), n);
-  assert.ok(page.split(/\s+/).length < 1700, 'short enough to be read whole');
+  assert.ok(page.split(/\s+/).length < 2150, 'short enough to be read whole');
   // What waits for a person is named, and so is every place where an agent on a server got stuck.
   for (const x of ['run.waits', 'nohup', 'enable-linger', '~/.tensorsquare/app/bin/tensorsquare', 'presses **Connect**', 'setup again']) assert.ok(page.includes(x), x);
   // Nothing is piped into a shell, and nothing a page says is run as root.

@@ -207,7 +207,9 @@ Call `square_do` with only `ticket` on the same connection and thread. The reque
 | `copy/make` | doors | Make a backup now | - | - |
 | `updates/look` | doors | Look for a new version now | - | - |
 | `updates/install` | doors | Install the version that is ready (starts work) | `version` (text) **required** its number, from look updates | the app goes away for a moment and comes back as another version |
+| `updates/quiet` | doors | Mention this new version no more | `version` (text) **required** its number, from look updates<br>`on` (bool) true: agents may mention it again | - |
 | `updates/back` | doors | Go back to an older version that is kept here (starts work) | `version` (text) **required** the older version, from look updates<br>`seen` (stamp) **required** seen, from look wayback | the app goes away for a moment and comes back as an older version |
+| `report/make` | settings | Write a report about a problem with TensorSquare, for the owner to read and send | `what` (text) **required** what was done, what was expected, and what happened instead<br>`steps` (text) **required** the shortest steps that show it, numbered, with made-up data<br>`area` (text) screens, memory, connecting, agents, install, docs or unsure<br>`logs` (text) the lines that matter of what was printed<br>`title` (text) a short title | - |
 | `setup/skip` | settings | Leave out one step of the setup | `step` (text) **required** its name, from look setup | - |
 | `setup/again` | settings | Show the steps of the setup again that were left out | - | - |
 
@@ -216,6 +218,8 @@ Call `square_do` with only `ticket` on the same connection and thread. The reque
 | Operation | Reason |
 | --- | --- |
 | pushkey | It is about the very device the owner holds. |
+| report | What was taken out of it says what is private here. The owner reads it at #report. |
+| report/drop | The owner reads it and says what becomes of it. |
 | question/undo | It takes back an answer within four seconds, while the owner looks at it. |
 | rights/set | What agents may do is for the owner to say. |
 | rights/answer | This yes is the owner’s own press. |

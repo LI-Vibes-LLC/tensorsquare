@@ -3,6 +3,8 @@
 #
 #   bash install.sh             install, or finish an install that stopped part way. This one file is enough: run by itself,
 #                               it gets the newest version, and uses it only with TensorSquare's signature
+#   bash install.sh --plan      looks, changes nothing, and prints one plan: what will be done, with every line that needs sudo as
+#                               it will be run, what only the owner can do, and what stays off
 #     TS_UPDATE_URL=<address>   where the signed notice is: https, this machine, or the full path of a file here. The signature
 #                               is asked for in any case
 #   bash install.sh --upgrade   what `tensorsquare upgrade` runs: put this copy beside the running one, switch to it,
@@ -15,7 +17,7 @@
 #     TS_LOCK_FD=<n>            the file the caller holds the lock with (see .install.lock below)
 #
 # Safe to run again at any time. It never installs, changes or stops T3 Code or Tailscale, and never asks for sudo.
-# Tested on Ubuntu 24.04 LTS (x64). ARM (aarch64) is expected to work but has not been tested.
+# Tested on Ubuntu 24.04 LTS and 26.04 LTS (x64). ARM (aarch64) is expected to work but has not been tested.
 set -euo pipefail
 umask 077
 # "su -" and "sudo -iu <account>" do not say where that account's services are. Without it they look like they are not there.
@@ -32,13 +34,13 @@ RELEASE_URL=https://github.com/LI-Vibes-LLC/tensorsquare/releases/latest/downloa
 SIGNED_BY="MCowBQYDK2VwAyEA3C6X86s65qzlTxJs3RQCB4iebrHaxr/v8z14dJfF/rs= MCowBQYDK2VwAyEAoWN4cDeq82gfj9c40fr7pFQT1sWTqyTuGjY7342XAlU="
 
 # Nothing older than this is installed from the internet, signed or not: whoever controls the page could otherwise hand out an old version with known faults. scripts/release.mjs raises it with every release.
-LOWEST=0.2.0-alpha.7
+LOWEST=0.2.0-alpha.8
 
 TS_HOME="${TS_HOME:-$HOME/.tensorsquare}"
 UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 MARK="# Made by the TensorSquare installer."
 MODE=install BACK=""
-case "${1:-}" in --upgrade) MODE=upgrade ;; --back) MODE=back BACK="${2:-}" ;; esac
+case "${1:-}" in --plan) MODE=plan ;; --upgrade) MODE=upgrade ;; --back) MODE=back BACK="${2:-}" ;; esac
 
 say() { printf '%s\n' "$*"; }
 step() { printf '\n== %s\n' "$*"; }
@@ -195,6 +197,101 @@ for u in $UNIT_NAMES; do
     foreign) warn "$UNIT_DIR/$u was not made by this installer, so no service files are written, and it is left alone."; UNITS_OK=no ;;
   esac
 done
+
+port_busy() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+
+# An account as a line for sudo takes it: by its number when its name holds other signs than these. The same in src/setup.ts and bin/tensorsquare.
+account() { local n; n="$(id -un)"; [[ "$n" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ ]] && printf '%s' "$n" || id -u; }
+
+# --- The plan (only looked at, nothing is written). The sentences and the rules are those of src/setup-plan.ts and src/setup.ts: test/setup-plan.test.ts holds them together. ---
+the_plan() {
+  local n=0 me net="" name="" state=none taken="" port="" mine="" own="" t3=no t3at="" p line services=no off="" told="" other=no
+  me="$(account)"
+  does() { n=$((n + 1)); say " $n. $1"; shift; for line; do say "      $line"; done; }
+  leaves() { off="${off:+$off,}$1"; } # the steps that nobody does anything for
+  if [ -x "$TS_HOME/app/bin/tensorsquare" ]; then exec "$TS_HOME/app/bin/tensorsquare" setup plan; fi
+  p="$(df -Pk "$HOME" | awk 'NR==2 {print int($4/1024)}')"
+  [ "${p:-0}" -ge 400 ] || die "only ${p:-?} MB free in $HOME. It needs about 400 MB."
+  if [ -f "$CONFIG" ]; then own="$(sed -n 's/^TS_PORT=//p' "$CONFIG" | tail -1)"; told="$(sed -n 's/^TS_PUBLIC_ORIGIN=//p' "$CONFIG" | tail -1)"; fi
+  if [ -z "$own" ]; then for p in 7777 7787 7797 7807; do if ! port_busy "$p" && ! port_busy "$((p + 1))"; then own="$p"; break; fi; done; fi
+  [ -n "$own" ] || die "ports 7777 to 7808 are all in use. Free one, then run this again."
+  if [ -d /run/systemd/system ] || systemctl --user show-environment >/dev/null 2>&1; then services=yes; fi
+
+  # Tailscale. none: not here. out: switched off or not signed in. on: it runs. net: what it serves, on one line, or nothing when it does not say that, and then nothing is guessed.
+  flat() { tr -d ' \t\r\n'; }
+  is_free() { [[ " $taken " != *" $1 "* ]]; }
+  first_free() { local q; for q; do if is_free "$q"; then printf '%s' "$q"; return 0; fi; done; }
+  leads_to() { { grep -oE ':[0-9]+":\{"Handlers":\{"/":\{"Proxy":"https?://(127\.0\.0\.1|localhost):'"$1"'/?"' <<< "$net" || true; } | head -1 | { grep -oE '^:[0-9]+' || true; } | tr -d ':'; } # <port here>: the https port that leads there
+  is_public() { [ -n "$1" ] && { grep -oE '"AllowFunnel":\{[^}]*\}' <<< "$net" || true; } | grep -q ":$1\":true"; }
+  if command -v tailscale >/dev/null 2>&1; then
+    line="$(tailscale status --json 2>/dev/null | flat || true)"
+    if [[ "$line" == *'"BackendState":"Running"'* ]]; then state=on; else state=out; fi
+    name="$({ grep -oE '"DNSName":"[A-Za-z0-9.-]*"' <<< "${line#*'"Self":'}" || true; } | head -1 | cut -d'"' -f4)"; name="${name%.}"
+    net="$(tailscale serve status --json 2>/dev/null | flat || true)"
+    if [ "$net" = null ]; then net='{}'; elif [[ ! "$net" =~ ^\{(\"[A-Za-z]+\":.*)?\}$ ]]; then net=""; fi
+    taken="$({ grep -oE '[:"][0-9]+":(\{|true)' <<< "$net" || true; } | { grep -oE '[0-9]+' || true; } | sort -u | tr '\n' ' ')"
+    mine="$(leads_to "$own")"
+    if [ -n "$net" ] && [ -z "$mine" ]; then
+      # An address from an earlier time here comes first, when nobody else took its port.
+      p="$told"
+      if [ -n "$name" ] && [ "$p" = "https://$name" ]; then p=443; elif [ -n "$name" ] && [[ "$p" == "https://$name:"* ]]; then p="${p##*:}"; elif [ -n "$p" ]; then p=other; fi
+      # One of another kind was set by hand. It stays, and nothing is opened beside it.
+      if [ "$p" = other ]; then other=yes; else port="$(first_free $p 443 8444 8445 8446)"; fi
+    fi
+  fi
+  # T3 Code says who it is in its sign-in papers for outside apps, the same thing src/t3look.ts looks for.
+  if port_busy 3773 && [[ "$(timeout 3 bash -c 'exec 3<>/dev/tcp/127.0.0.1/3773; printf "GET /.well-known/oauth-protected-resource/mcp HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n" >&3; cat <&3' 2>/dev/null || true)" == *orchestration:operate* ]]; then t3=yes
+  elif [ -d "$HOME/.t3" ]; then t3=asleep; fi
+
+  step "The plan for this machine ($(uname -n)), under the user $(id -un). Nothing has been changed yet."
+  say ""
+  say "Your agent"
+  does "Installs TensorSquare in $TS_HOME. No admin rights, about a minute. One command takes it out again."
+  if [ "$services" = yes ] && [ "$(loginctl show-user "$me" -p Linger --value 2>/dev/null || true)" != yes ]; then does "Keeps it running after you log out:" "sudo loginctl enable-linger $me"; fi
+  if [ -n "$mine" ] && is_public "$mine"; then
+    does "Closes it to the internet, so that only your private Tailscale network reaches it:" "sudo tailscale funnel --https=$mine off"
+  elif [ "$state" = out ]; then
+    does "Switches Tailscale on, which shows you a page to sign in if it needs that, and opens TensorSquare for your phone and laptop, inside your private Tailscale network:" "sudo tailscale up" ${port:+"sudo tailscale serve --bg --https=$port http://127.0.0.1:$own"}
+  elif [ -n "$port" ]; then
+    does "Opens it for your phone and laptop, inside your private Tailscale network:" "sudo tailscale serve --bg --https=$port http://127.0.0.1:$own"
+  fi
+  # T3 Code gets an address when the Square has one, or gets one here, and T3 Code has no private one yet.
+  t3at="$(leads_to 3773)"
+  if [ "$t3" = yes ] && { [ -n "$port" ] || [ "$other" = yes ] || { [ -n "$mine" ] && ! is_public "$mine"; }; } && { [ -z "$t3at" ] || is_public "$t3at"; }; then
+    [ -z "$port" ] || taken="$taken$port "
+    p="$(first_free 8443 8444 8445 8446)"
+    [ -z "$p" ] || does "Opens T3 Code for them in the same way, so that you can approve the connection from there (leave this out if you open T3 Code another way):" "sudo tailscale serve --bg --https=$p http://127.0.0.1:3773"
+  fi
+  [ "$t3" = no ] || does "Gives your agents in T3 Code the shared memory."
+  does "Reads the CLAUDE.md and AGENTS.md in your projects and shows you up to seven rules. Only the ones you say yes to count."
+  say ""
+  say "You"
+  if [ "$t3" = asleep ]; then say " - Start T3 Code here. It is installed and does not answer, and TensorSquare is connected to it while it runs."; fi
+  if [ "$t3" != no ]; then say " - Open one link. It signs your browser in and goes on to T3 Code, where you choose what TensorSquare may do."
+  else say " - Open one link. It signs your browser in."; fi
+  say " - Put the key of your backups into your password manager. It never goes through the chat."
+  if [ "$t3" != no ]; then say " - Ask a new task what it knows about how you work. When it names your rules, it is done."; fi
+  say ""
+  say "Stays off, or as it is"
+  if [ "$services" = no ]; then leaves stays; say " - This machine has no background service, so TensorSquare runs only as long as somebody keeps it running."; fi
+  if [ "$state" = none ]; then leaves address; say " - It opens on this machine only. With Tailscale here and on your phone, the phone gets in too."
+  elif [ "$state" = on ] && [ -z "$net" ]; then leaves address; say " - Tailscale is here and does not say what it serves, so no address is set up for your phone. “tailscale serve status” shows why."
+  elif [ "$other" = yes ]; then say " - It keeps the address you gave it: $told. Nobody here can check who reaches it."
+  elif [ "$state" = on ] && [ -z "$mine" ] && [ -z "$port" ]; then leaves address; say " - Tailscale is here, but 443, 8444, 8445 and 8446 all serve something else. TensorSquare needs one of them for your phone."; fi
+  if [ "$t3" = no ]; then
+    leaves t3,memory
+    say " - No T3 Code was found here. TensorSquare works without it, for agents in a terminal."
+    say " - Agents outside T3 Code get the memory with one line from Settings."
+  fi
+  leaves nights
+  say " - Nothing works by itself at night, and a new version waits for your press."
+  if [ "$t3" = no ]; then leaves proof; say " - Seeing it work needs an agent that has the memory. For one in a terminal, Settings has one line under Add an agent."; fi
+  say ""
+  say "Say “go”, or what should be different."
+  say ""
+  say "(For your agent, after the go: tensorsquare setup skip $off)"
+}
+if [ "$MODE" = plan ]; then the_plan; exit 0; fi
 
 mkdir -p "$TS_HOME"
 chmod 700 "$TS_HOME"
@@ -404,7 +501,6 @@ done_step app
 
 # --- 6. Settings and data (made once, never replaced) -------------------------------------------------------------
 step "Settings and data"
-port_busy() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 if [ "$FIRST" = no ]; then
   say "Keeping your settings in $CONFIG"
 else
@@ -844,7 +940,7 @@ done_step started
 if [ "$SERVICE" = yes ]; then
   say "Running in the background, and it starts again by itself after a restart."
   if [ "$(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null || true)" != yes ]; then
-    say "It stops when you log out of this machine. To keep it on (once, needs admin): sudo loginctl enable-linger $(id -un)"
+    say "It stops when you log out of this machine. To keep it on (once, needs admin): sudo loginctl enable-linger $(account)"
   fi
 fi
 
@@ -891,7 +987,7 @@ if [ "$SERVICE" != yes ]; then
   if [ "$HAVE_SYSTEMD" = yes ]; then say "The background service could not be set up (see the note above), so it cannot run in the background by itself."
   elif [ -d /run/systemd/system ]; then
     say "This user has no background services here yet (usual for an account that was reached with su or sudo, and not by signing in)."
-    say "With admin rights, once: sudo loginctl enable-linger $(id -un)"
+    say "With admin rights, once: sudo loginctl enable-linger $(account)"
     say "Then run this installer again: it sets the service up, and TensorSquare starts by itself from then on."
   else say "This machine has no systemd (common in containers and some servers), so it cannot run in the background by itself."; fi
   say "Start it by hand when you want it:"

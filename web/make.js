@@ -2,6 +2,7 @@
 import { ago, api, aside, btn, chip, chosen, copy, field, forget, h, icon, lost, onHeld, open, paint, pid, places, plural, press, setAside, setTyped, snap, start, T3, toast, typed, word } from './ui.js';
 import { oneLine } from './settings.js';
 import { wants } from './agents.js';
+import { reportWaits } from './report.js';
 
 export const MOVING = ['preparing', 'queued', 'starting', 'running'];
 export const STATUS = { preparing: 'Getting ready', queued: 'In line', starting: 'Starting', running: 'Working', waiting: 'Waiting for you', completed: 'Finished', idle: 'Finished', failed: 'Stopped with an error', interrupted: 'Cut off before it finished', cancelled: 'Stopped before it finished' };
@@ -62,6 +63,7 @@ export function panel(ctx) {
     // An agent that stands still comes before anything of ours.
     m.questions.map((q) => question(ctx, q)),
     wants(ctx, m.wants ?? []),
+    reportWaits(ctx, m.report),
     (m.shorter ?? []).map((x) => shorter(ctx, x)),
     m.tasks.filter((t) => t.permit).map((t) => permit(ctx, t)),
     (m.trouble ?? []).length > 0 && h('section.trouble', null, h('h3', null, 'Something stopped'), h('ul.rows', null, m.trouble.map((x) => h('li.said', null, h('i.sq.need'), h('span.grow', null, h('b', null, x.what), h('small', null, x.more)),

@@ -33,13 +33,15 @@ Paths below start in `src/`. Each group answers a different question about the r
 | Start and connect | Responsibility |
 | --- | --- |
 | `main.ts`, `square/parts.ts` | Construct the shared services and describe what they need from each other. |
-| `setup.ts`, `setup-site.ts` | Choose the next setup step and identify the published setup resources. |
+| `setup.ts`, `setup-plan.ts`, `setup-site.ts` | Choose the next setup step, put everything that is left into one plan and identify the published setup resources. |
 | `oneline.ts`, `claudehelpers.ts` | Prepare connector installation and integrate helper hooks. |
 | `leaving.ts` | Remove integrations before uninstall and report anything unreachable. |
 | `bringover.ts` | Inspect and import an earlier TensorBank database. |
 | `copy.ts` | Put one encrypted backup and its erasure list in a plain tar archive for download. |
 | `demo.ts`, `demo/fake-t3.ts` | Supply example work and a local stand-in for T3 Code. |
 | `nightly.ts` | Schedule maintenance, helper work and checks for updates. |
+| `mention.ts` | Hand one agent a day the sentence about a new version, and keep the owner's no. |
+| `report.ts` | Write a masked problem report, compare it with known problems and make the address of the filled GitHub form. |
 | `core/aside.ts`, `core/db.ts` | Run a long statement on a worker connection and manage the main SQLite connection. |
 | `core/http.ts`, `core/web.ts` | Provide the inbound HTTP server and outgoing requests respectively. |
 | `core/project.ts` | Turn repository or folder information into a project key. |

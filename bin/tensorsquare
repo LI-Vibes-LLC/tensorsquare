@@ -12,6 +12,46 @@ UNIT=tensorsquare.service
 MARK="# Made by the TensorSquare installer."
 UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 
+# An account as a line for sudo takes it: by its number when its name holds other signs than these. The same in install.sh and src/setup.ts.
+account() { local n; n="$(id -un)"; [[ "$n" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ ]] && printf '%s' "$n" || id -u; }
+
+# `doctor --share`: what doctor says, without who you are and where, for a report that others read. It stands before anything else is looked at, because what this command says about broken settings goes through here too.
+share() {
+  export S_HOME="$HOME" S_USER S_HOST S_TS="$TS_HOME" S_DATA
+  S_USER="$(id -un)"; S_HOST="$(uname -n)"; S_DATA="$(sed -n 's/^TS_DATA=//p' "$TS_HOME/config.env" 2>/dev/null | tail -1 || true)"
+  # A line of the settings is named by its number alone. This machine's own addresses stay, every other one goes.
+  sed -E -e 's/\(line ([0-9]+): .*\)/(line \1)/' -e 's/127\.0\.0\.1/\x01/g' -e 's/0\.0\.0\.0/\x02/g' -e 's#(https?://)(\x01|localhost)#\x03\2#g' -e "s#[A-Za-z][A-Za-z0-9+.-]*://[^ \"')]+#[an address]#g" \
+    -e 's/[A-Za-z0-9.-]*\.ts\.net/[an address]/g' -e 's/([0-9]{1,3}\.){3}[0-9]{1,3}/[an address]/g' -e 's/([0-9A-Fa-f]{1,4}:)+:[0-9A-Fa-f:]*/[an address]/g' -e 's/([0-9A-Fa-f]{1,4}:){4,}[0-9A-Fa-f]{0,4}/[an address]/g' -e 's/[^ @]+@[A-Za-z][^ ]*/[an address]/g' -e 's/\x03/http:\/\//g' -e 's/\x01/127.0.0.1/g' -e 's/\x02/0.0.0.0/g' |
+  awk '
+    # Every place where the word stands by itself, whatever signs are in it.
+    function out(s, w, by, whole,   r, at, a, b) {
+      if (w == "") return s
+      r = ""
+      while ((at = index(s, w)) > 0) {
+        a = at > 1 ? substr(s, at - 1, 1) : ""; b = substr(s, at + length(w), 1)
+        if (whole && (a ~ /[A-Za-z0-9]/ || b ~ /[A-Za-z0-9]/)) r = r substr(s, 1, at)
+        else { r = r substr(s, 1, at - 1) by; s = substr(s, at + length(w)); continue }
+        s = substr(s, at + 1)
+      }
+      return r s
+    }
+    BEGIN { H = ENVIRON["S_HOME"]; T = ENVIRON["S_TS"]; D = ENVIRON["S_DATA"]; U = ENVIRON["S_USER"]; N = ENVIRON["S_HOST"]
+      if (length(H) < 2) H = ""
+      # Names that say nothing, and stand in our own words.
+      if (U ~ /^(square|tensorsquare|ubuntu|user|owner|root)$/) U = ""
+      if (N ~ /^(localhost|ubuntu|tensorsquare)$/) N = "" }
+    { s = $0
+      # The usual places say nothing. Any other one was named by somebody.
+      if (H == "" || (T != H "/.tensorsquare" && T != "")) { if (D != T "/data") s = out(s, D, "[the data folder]", 0); s = out(s, T, "[the folder of TensorSquare]", 0) }
+      else if (D != T "/data") s = out(s, D, "[the data folder]", 0)
+      s = out(s, H, "~", 0); s = out(s, N, "[a machine]", 1); print out(s, U, "[your user]", 1) }'
+}
+if [ "${1:-}" = doctor ] && [ "${2:-}" = --share ]; then
+  rc=0
+  { sed -n 's/^PRETTY_NAME="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /etc/os-release 2>/dev/null || true; uname -m; sed -n 's/^  "version": "\(.*\)",$/TensorSquare \1/p' "$APP/package.json" 2>/dev/null || true; bash "$SELF" doctor 2>&1; } | share || rc=$?
+  exit "$rc"
+fi
+
 # config.env holds comments, blank lines and NAME=value with a plain value: nothing a shell would run or split.
 # The same checks as in install.sh and uninstall.sh (test/install-places.test.ts keeps them the same).
 bad_config_line() { # <file>: prints the first line that is not like that and succeeds; fails when every line is fine
@@ -341,7 +381,7 @@ cmd_doctor() {
   if has_service; then
     if systemctl --user is-active --quiet "$UNIT"; then ok "the service is running"; else no "the service is $(systemctl --user is-active "$UNIT" || true). Start it: tensorsquare start"; fi
     if [ "$(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null || true)" = yes ]; then ok "it keeps running after you log out"
-    else note "it stops when you log out. To keep it on: sudo loginctl enable-linger $(id -un)"; fi
+    else note "it stops when you log out. To keep it on: sudo loginctl enable-linger $(account)"; fi
   else
     note "no background service (no systemd user session). Start it by hand: tensorsquare start"
   fi
@@ -393,7 +433,7 @@ tensorsquare <command>
   start       start it (in the background when this machine has a user service, else in this window; --background: without a service too)
   stop        stop it
   status      is it running, where, and the last backup
-  setup       what is done and the one next step; an agent can walk you through it with: tensorsquare setup --json
+  setup       what is done and the one next step; setup plan: all that is left, in one plan. An agent can walk you through it
   pair        a one-time code to connect a browser or phone
   backup      make a backup now (one runs by itself every day)
   restore     list backups, or restore one: tensorsquare restore <file>
@@ -405,7 +445,7 @@ tensorsquare <command>
   bring-over  bring in what an earlier TensorBank holds: tensorsquare bring-over <copy of tensorbank.db>
   agent       for an agent with a shell here: tensorsquare agent how|look|do (what it may do is set in Settings)
   uninstall   remove TensorSquare (your data stays unless you ask)
-  doctor      check everything and say what to fix
+  doctor      check everything and say what to fix (--share: without your names and addresses, for a report)
   demo        look around with made-up data; nothing of yours is touched
 EOF
 }
@@ -414,7 +454,8 @@ case "${1:-help}" in
   start) shift; cmd_start "$@" ;;
   stop) cmd_stop ;;
   status) cmd_status ;;
-  setup) shift; cli setup "$@" ;;
+  # The plan changes nothing, so it leaves nothing either: no file with what Node worked out.
+  setup) shift; [ "${1:-}" != plan ] || export NODE_DISABLE_COMPILE_CACHE=1; cli setup "$@" ;;
   pair) shift; cmd_pair "$@" ;;
   backup) shift; cli backup "$@" ;;
   backups) cli backups ;;

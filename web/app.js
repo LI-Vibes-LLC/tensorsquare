@@ -12,6 +12,7 @@ import * as site from './site.js';
 import * as tests from './tests.js';
 import * as packs from './packs.js';
 import { settingsView } from './settings.js';
+import { reportDialog } from './report.js';
 import { ask as askUpdate } from './updates.js';
 import { guide } from './agents.js';
 
@@ -143,7 +144,9 @@ function fromHash() {
 addEventListener('popstate', () => { fromHash(); render(); });
 /** The one link of the setup, pasted where the Square stands already: only what is behind the # changes then, and the page does not come anew by itself. */
 const LINK = /^#(?:pair=([A-Za-z0-9-]{8,20})(?:&t3=1)?|t3=1)$/;
-addEventListener('hashchange', () => { if (LINK.test(location.hash)) location.reload(); });
+addEventListener('hashchange', () => { if (LINK.test(location.hash)) location.reload(); else if (location.hash === '#report') theReport(); });
+/** An agent gives the owner this address. The report opens over Make. */
+const theReport = () => { if (location.hash !== '#report') return; history.replaceState(null, '', '/#make'); if (!$('dialog')) void press(() => reportDialog(ctx))({ currentTarget: document.body }); };
 
 /** While somebody really looks, no phone has to be told that an agent waits. An open tab nobody looks at does not count. */
 let moved = Date.now(), watcher = 0;
@@ -427,6 +430,8 @@ async function start() {
   // A part that this page asks for in other words, such as the questions somebody is typing an answer to, is read by itself.
   const here = first ? ALL.filter((t) => first.parts[t] && words(t) === first.asked[t]) : [];
   for (const t of here) took(t, first.parts[t]);
+  const reads = location.hash === '#report';
+  if (reads) history.replaceState(null, '', '/#make');
   fromHash();
   render();
   const left = ALL.filter((t) => !here.includes(t));
@@ -434,6 +439,7 @@ async function start() {
   // `at` was said before anything was read, so nothing that happened since is missed.
   live(S.me.at);
   if (sentHere) loop.dropDialog(ctx, sentHere);
+  if (reads) { history.replaceState(null, '', '/#report'); theReport(); }
 }
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => S.me?.settings && wear(S.me.settings));
 

@@ -1,6 +1,6 @@
 # New versions
 
-TensorSquare looks for a new version once a day and tells you in Settings, with a dot on the gear. You decide when to install it.
+TensorSquare looks for a new version once a day and tells you in Settings, with a dot on the gear. One of your agents mentions it too, in one sentence at the start of a task, once a day at most, and only where your rules leave room for it. Tell it that you do not want this one, and no agent mentions it again; the next version is mentioned anew. You decide when to install it.
 
 ## Installing one
 
@@ -36,9 +36,9 @@ The app is away for about half a minute. The trial takes a second or two for mos
 
 | In Settings | What happens |
 |---|---|
-| **Tell me here** (to begin with) | It looks once a day and tells you. Nothing is installed until you press. |
+| **Tell me, here and through an agent** (to begin with) | It looks once a day and tells you. Nothing is installed until you press, or tell an agent to and say yes. |
 | **Install it at night** | It installs a new version in the four hours that begin at the hour you set for the night, after the night's own work. It waits while an agent works for TensorSquare or builds something from the Loop, and asks once more right before it stops the app. |
-| **Do not look** | It never looks. **Look now** still works. |
+| **Do not look** | It never looks, and no agent mentions one. **Look now** still works. |
 
 By itself it installs only what the page offers at that moment, or what you put in the updates folder. A version that failed, was cut off, or that you went back from is never installed by itself again. You can still press **Try it again**. One that could only not be downloaded is tried the next night.
 

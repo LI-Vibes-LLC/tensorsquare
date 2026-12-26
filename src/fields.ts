@@ -140,8 +140,9 @@ function fill(d: Parts, name: string, b: Body): void {
   if (name === 'bank/settle') {
     b.kind ||= 'decision';
     if (b.replaces === undefined) delete b.replaces;
-    const { base } = d.bank.replacing(b as Parameters<typeof d.bank.replacing>[0]);
-    for (const k of ['value', 'exception', 'due'] as const) b[k] = b[k] === undefined ? base?.[k] ?? null : b[k] === '' ? null : b[k];
+    const { base, value } = d.bank.replacing(b as Parameters<typeof d.bank.replacing>[0]);
+    b.value = value;
+    for (const k of ['exception', 'due'] as const) b[k] = b[k] === undefined ? base?.[k] ?? null : b[k] === '' ? null : b[k];
   } else if (name === 'loop/aim' && b.id) {
     const had = d.db.get('SELECT auto, open FROM aims WHERE id = ?', b.id)!;
     for (const k of ['auto', 'open']) b[k] ??= !!had[k];
@@ -202,6 +203,8 @@ export function tell(d: Parts, name: string, { b, named, areas }: Asked, open: (
       say(`${a.title}: ${ids.map((x: string) => q(d.db.get(sql, x)?.text ?? x)).join(', ')}`);
       break;
     }
+    // Its words are kept nowhere, so they do not stand in the list of what agents did either.
+    case 'report/make': say(a.title); break;
     default: {
       const about = more ? [`${named.version ?? q(b.version)}. What goes: ${more}`] : started(d, name, b, named);
       if (!about) { const l = fields(); say(`${a.title}${l.length ? `: ${l.join(', ')}` : ''}`); break; }

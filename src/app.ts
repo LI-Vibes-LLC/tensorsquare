@@ -35,6 +35,8 @@ import { endSession, listSessions, redeem, sessionOf } from './pairing.ts';
 import { along, scrub, unnamed } from './square/scrub.ts';
 import { keepGone, listBackups, keyPath, runBackup } from './backup.ts';
 import { FREE } from './settings.ts';
+import type { Mention } from './mention.ts';
+import { Report } from './report.ts';
 import type { Updates } from './updates.ts';
 
 const WEB: Record<string, string> = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', ttf: 'font/ttf', webmanifest: 'application/manifest+json' };
@@ -110,6 +112,7 @@ export interface AppOptions {
   /** Filled here, for the command line: it takes the memory out of T3 Code before everything is removed. */
   memory: { now: T3Memory | null };
   setup: Setup;
+  mention: Mention;
   /** Somebody really does something here (src/use.ts). */
   use: Use;
   /** Filled here too: what the owner's agents reach the Square through. The tools for it are made before this app is. */
@@ -201,7 +204,7 @@ export function createApp(o: AppOptions): Server {
       tasks: d.db.all(`SELECT t.machine, t.thread_id, t.project, t.title, t.status, t.waiting, t.agent, t.model, t.link, t.updated_at, t.tried, (SELECT e.text FROM bank_evidence e WHERE e.id = t.asks) AS words, m.label AS machine_label, m.status AS machine_status , t.waiting AND t.status IN ('starting','running','waiting') AND NOT EXISTS (SELECT 1 FROM questions q WHERE q.machine = t.machine AND q.thread_id = t.thread_id AND (q.state NOT IN ('answered','gone') OR q.answered_at > ?)) AS permit FROM tasks t JOIN machines m ON m.id = t.machine WHERE t.helper = 0 AND (t.settled = 0 OR t.updated_at > ?) ORDER BY t.waiting DESC, t.updated_at DESC LIMIT 80`, Date.now() - d.hub.hush, Date.now() - 86_400_000).map(({ words, ...t }) => ((q) => (q && ['completed', 'idle'].includes(t.status) ? { ...t, asks: q, yes: yesDoes(q) } : t))(lastQuestion(words))),
       // An answer that was to hold from now on, and is too long to settle as it is.
       shorter: d.hub.tooLong((x) => d.marks.get(`trouble:${x}`) !== null).map((x) => ({ ...x, standing: d.bank.standing(x.project, x.subject) })),
-      unnamed: d.hub.unnamed(), trouble: trouble({ db: d.db, connections: o.connections, lastBackup, hidden: (x) => d.marks.get(`trouble:${x}`) !== null }), // `other`: its tasks reach the memory over a connection that somebody set up by hand, so nobody is asked to press for it.
+      report: report.waits(), erased: erased(), unnamed: d.hub.unnamed(), trouble: trouble({ db: d.db, connections: o.connections, lastBackup, hidden: (x) => d.marks.get(`trouble:${x}`) !== null }), // `other`: its tasks reach the memory over a connection that somebody set up by hand, so nobody is asked to press for it.
       memory: o.demo ? [] : memory.state().map((m) => ({ ...m, other: m.on ? null : reachedBy(d.db, m.machine) })), offered: d.marks.get('trouble:memory') !== null, quiet: d.marks.get('trouble:rules') !== null, proven: d.bank.proven() || d.marks.get('trouble:proof') !== null, settled: settledFor(d.db, o.demo ? null : o.setup.rooms()).reduce((n, r) => n + r.n, 0),
       tasksTotal: d.db.get(`SELECT COUNT(*) n FROM tasks t JOIN machines m ON m.id = t.machine WHERE t.helper = 0 AND (t.settled = 0 OR t.updated_at > ?)`, Date.now() - 86_400_000)!.n,
     }),
@@ -223,9 +226,9 @@ export function createApp(o: AppOptions): Server {
     github: () => ({ repos: d.github.overview(), roads: d.github.roads(), key: d.github.hasKey(), projects: d.hub.t3Projects().map((p) => ({ ...p, repo: d.loop.repoOf(p.machine, p.id) ?? d.db.get('SELECT repo FROM aims WHERE machine = ? AND t3_project = ? AND repo IS NOT NULL', p.machine, p.id)?.repo ?? null })) }),
     /** What somebody asked for, whole. Read from GitHub when the owner opens it. */
     issue: async (q) => ({ text: o.demo ? '' : await d.github.text(q.get('repo'), num(q.get('n'), 'Number', 1, 1e9)) }),
-    settings: (_, session) => ({ memory: o.demo ? [] : memory.state().map((m) => (d.marks.get(`trouble:line:${m.machine}`) !== null ? { ...m, line: [] } : m)), more: o.demo ? [] : allowedMore(o.claude), settings: d.settings.all(), doors: { app: (server.address() as { port?: number } | null)?.port ?? null, bot: o.botPort || null }, door: { ...o.door() }, did: d.db.get('SELECT MAX(MAX(at, COALESCE(ended, 0))) at FROM agent_acts')!.at, connections: connections.list().map((c) => ({ ...c, old: !!connections.has.get(c.id) && connections.has.get(c.id) !== ownConnector })), sessions: listSessions(d.db).map((s) => ({ ...s, here: session.startsWith(s.id) })), machines: d.hub.machines(), note: JSON.parse(d.marks.get('nightNote') ?? 'null'), version: o.version, demo: o.demo, address: o.publicOrigin, addressIs: o.setup.known(), transcribes: !!o.transcriber, backup: lastBackup(), copied: Number(d.marks.get('copied')) || null, keyKept: d.marks.get('keykept') !== null && d.marks.get('keykept') === keyMark(path.dirname(d.db.file)), updates: o.updates.view() }),
+    settings: (_, session) => ({ memory: o.demo ? [] : memory.state().map((m) => (d.marks.get(`trouble:line:${m.machine}`) !== null ? { ...m, line: [] } : m)), more: o.demo ? [] : allowedMore(o.claude), settings: d.settings.all(), doors: { app: (server.address() as { port?: number } | null)?.port ?? null, bot: o.botPort || null }, door: { ...o.door() }, did: d.db.get('SELECT MAX(MAX(at, COALESCE(ended, 0))) at FROM agent_acts')!.at, connections: connections.list().map((c) => ({ ...c, old: !!connections.has.get(c.id) && connections.has.get(c.id) !== ownConnector })), sessions: listSessions(d.db).map((s) => ({ ...s, here: session.startsWith(s.id) })), machines: d.hub.machines(), note: JSON.parse(d.marks.get('nightNote') ?? 'null'), version: o.version, demo: o.demo, address: o.publicOrigin, addressIs: o.setup.known(), transcribes: !!o.transcriber, backup: lastBackup(), copied: Number(d.marks.get('copied')) || null, keyKept: d.marks.get('keykept') !== null && d.marks.get('keykept') === keyMark(path.dirname(d.db.file)), updates: { ...o.updates.view(), quiet: o.mention.quiet() !== null } }),
     /** Asked again and again while a new version is being installed. */
-    updates: () => ({ ...o.updates.view(), versions: o.updates.versions() }),
+    updates: () => ({ ...o.updates.view(), quiet: o.mention.quiet() !== null, versions: o.updates.versions() }),
     /** What stays and what goes on the way back to an older version. The owner reads it before the press. */
     wayback: (q) => o.updates.wayback(str(q.get('to'), 'Version', 60)),
     agents: (q) => d.hub.agents(str(q.get('machine'), 'Machine', 200)),
@@ -248,6 +251,8 @@ export function createApp(o: AppOptions): Server {
     },
     /** What is done and what is next, for somebody who has just begun. */
     setup: () => o.setup.state(),
+    /** What an agent wrote about a problem with TensorSquare, whole, as it would stand on GitHub. For the owner alone: what was taken out says what is private. */
+    report: () => ({ draft: report.read(), erased: erased() }),
     // Word for word what an agent of the owner reads when it starts in this project.
     told: (q, _, by) => ({ text: firstWords(d.bank.brief(theirs(str(q.get('project'), 'Project', 120), by)!, undefined, FIRST_WORDS), true) }),
     // What agents and bots wrote into the memory by themselves. Other agents find it, so the owner should be able to read it in one place.
@@ -349,7 +354,7 @@ export function createApp(o: AppOptions): Server {
       if (here.test(str(b.address, 'Address', 300)) && !here.test(seat(req))) throw new UserError('That address only opens on the machine itself, and you are on another one. Use the https:// address you open T3 Code with.');
       return d.hub.connect(b.address, `${seat(req)}/connect/t3`);
     },
-    't3/finish': (b) => real() ?? d.hub.finish(str(b.state, 'State', 300), str(b.code, 'Code', 2000)),
+    't3/finish': async (b) => { real(); const r = await d.hub.finish(str(b.state, 'State', 300), str(b.code, 'Code', 2000)); o.setup.connected(); bus.emit('make'); return r; },
     // It goes to the address the owner's browser uses, because that is the one that works from where they sit.
     // Who came in by an agent's line never may more than that agent.
     'connections/line': (b, req, by) => real() ?? oneLine.make({ name: str(b.name, 'Name', 80), allow: b.allow === true, address: o.publicOrigin && !/^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(seat(req)) ? o.publicOrigin : seat(req), ...(by ? { maker: by.connection } : {}) }),
@@ -375,6 +380,9 @@ export function createApp(o: AppOptions): Server {
       for (const t of ['settings', 'make'] as Topic[]) bus.emit(t, true);
       return { ok: true };
     },
+    // Sent by nobody but the owner. An agent hears where it waits, and what is known about its own words.
+    'report/make': async (b, _, by) => (by ? report.told(await report.write(b, { connection: by.connection, thread: by.thread ?? null }), home()) : report.write(b, null)),
+    'report/drop': (b) => report.drop(S(b)),
     'setup/skip': (b) => { o.setup.skip(b.step); bus.emit('make'); },
     'setup/again': () => { o.setup.again(); bus.emit('make'); },
     // Its key goes first: once T3 Code is disconnected, nobody could take TensorBank out of it from here.
@@ -531,6 +539,7 @@ export function createApp(o: AppOptions): Server {
       never([d.blocks.remove(n, str(b.id, 'Whose block', 60))]);
       if (who) unnamed(d.db, String(who));
       agents.forget();
+      report.forget();
     },
     'bank/ask': (b, _, by) => d.bank.ask(str(b.q, 'Your question', 600), { projects: b.project ? [theirs(str(b.project, 'Project', 120), by)!] : every(by), asOf: b.asOf === undefined || b.asOf === null ? undefined : num(b.asOf, 'Date', 0, Date.now() + 3650 * 86_400_000) }),
     // value, exception and due: left out keeps, null or '' clears. The bank checks each.
@@ -552,6 +561,7 @@ export function createApp(o: AppOptions): Server {
       fs.rmSync(path.join(path.dirname(d.db.file), 'before-restore'), { recursive: true, force: true });
       scrub(d.db, d.files, d.bank);
       agents.forget();
+      report.forget();
       never();
       for (const t of ['share', 'five', 'night', 'make', 'hear', 'learn', 'loop', 'site', 'tests', 'packs'] as Topic[]) bus.emit(t);
       return r;
@@ -562,6 +572,8 @@ export function createApp(o: AppOptions): Server {
     'updates/look': () => o.updates.look().then(() => o.updates.view()),
     /** Installs the version that was on the screen. */
     'updates/install': (b) => o.updates.begin(str(b.version, 'Version', 60)),
+    /** The owner's no to one version: agents do not mention it any more. */
+    'updates/quiet': (b) => { o.mention.set(str(b.version, 'Version', 60), b.on === true); bus.emit('settings'); },
     /** Goes back to an older one that is kept here. `seen`: which list of what goes was read. */
     'updates/back': (b) => o.updates.back(str(b.version, 'Version', 60), str(b.seen, 'What you saw', 40)),
     'settings/set': async (b) => {
@@ -622,7 +634,11 @@ export function createApp(o: AppOptions): Server {
   /** The address the app was told, unless it was seen not to lead here just now. */
   const reached = () => (['off', 'taken'].includes(o.setup.known() ?? '') ? null : o.publicOrigin);
   const home = () => reached() ?? `http://127.0.0.1:${(server.address() as { port: number } | null)?.port ?? 0}`;
-  const guides = new Guides(o.docs);
+  const guides = new Guides(o.docs), erased = () => Number(d.db.get('SELECT COUNT(*) n FROM bank_erased')!.n);
+  const report: Report = new Report({ db: d.db, bank: d.bank as Bank, settings: d.settings, version: o.version, demo: o.demo,
+    install: () => (!o.home ? 'source' : process.env.INVOCATION_ID ? 'service' : 'hand'), beside: () => { const ms = d.hub.machines().filter((m) => !m.via); return ms.length ? [`T3 Code: ${ms.some((m) => m.status === 'ok' && m.signedIn) ? `connected, ${ms.some((m) => m.canAct) ? 'may act' : 'only looks'}` : 'known, and does not answer or wants a new sign-in'}`] : ['T3 Code: not connected']; },
+    machines: () => [...d.hub.machines().flatMap((m) => [String(m.label ?? ''), ...(m.base ? [new URL(m.base).hostname] : [])]), ...(o.publicOrigin ? [new URL(o.publicOrigin).hostname] : [])].filter((x) => x && !/^(?:localhost|127\.0\.0\.1)$/.test(x)),
+    newer: () => { const r = o.updates.view().ready; return r && !r.failed ? r.version : null; }, guide: (q) => guides.near(q, 'known.md'), changed: () => bus.emit('make') });
   /** A press, by whoever presses, with everything that has to be said along with it. Each of these answers with what the thing is after it, so that an Undo is about exactly that and never about something that came later. */
   const perform = async (name: string, b: Body, req: IncomingMessage | null, by: By | null): Promise<any> => {
     if (VERSIONED.has(name) && (typeof b?.rev !== 'string' || (WITH_TAKES.has(name) && typeof b.takes !== 'string'))) throw new UserError('Say which version this is about.');

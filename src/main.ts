@@ -44,6 +44,7 @@ import { startControl } from './control.ts';
 import { clearAbandoned, dataFolderProblem, installationId, keepGone, restoreJournal } from './backup.ts';
 import { Nightly } from './nightly.ts';
 import { createApp, QUIET_MS, ScreenBus } from './app.ts';
+import { Mention } from './mention.ts';
 import { Updates, type How } from './updates.ts';
 import { noteUse, type Use } from './use.ts';
 import { Setup } from './setup.ts';
@@ -117,13 +118,14 @@ export async function serve(o: { dataDir: string; port: number; botPort: number;
   // Whoever begins today sees the four sides and the memory. The rest is one switch away (Settings, Show or hide). A Square that was here before keeps what it shows.
   if (!o.demo && p.db.fresh) p.settings.set({ more: false });
   const updates = new Updates(version, o.home ?? null, { how: () => p.settings.get('updates') as How, changed: () => bus.emit('settings'), url: process.env.TS_UPDATE_URL, ways: (release) => waysIn(o.dataDir, o.home!, release), ...o.updating });
+  const mention = new Mention(p.marks, () => updates.view());
   const agents: { now: Agents | null } = { now: null }, level = (c: Caller, part: Area) => levelOf(p.settings.get('agentRights'), c.connectionId, part), tools = [...withRights([...bankTools(p.bank), ...squareTools(p)], level), ...agentTools(agents)], use = noteUse(o.home ?? null, fs.realpathSync(root), p.db), door = { db: p.db, connections: p.connections, tools, use };
   const memory: { now: T3Memory | null } = { now: null }, looked = { at: 0 }, push = new Push({ db: p.db, secrets: p.secrets, here: () => Date.now() - looked.at < 75_000 });
   if (!o.demo) p.hub.onLook(async () => void push.tick().catch(() => 0)); // not waited for: a slow phone service must not hold up the next look
-  const setup: Setup = new Setup({ db: p.db, marks: p.marks, settings: p.settings, connections: p.connections, version, demo: !!o.demo, proven: () => p.bank.proven(), projects: () => p.hub.t3Projects().map((x) => x.key), changed: () => bus.emit('settings', true), machines: () => p.hub.machines(), memory: () => memory.now?.state() ?? [], home: o.home ?? null, publicOrigin: o.publicOrigin || null, port: () => (app.address() as { port: number }).port });
+  const setup: Setup = new Setup({ db: p.db, marks: p.marks, settings: p.settings, connections: p.connections, version, demo: !!o.demo, proven: () => p.bank.proven(), projects: () => p.hub.t3Projects().map((x) => x.key), changed: () => bus.emit('settings', true), machines: () => p.hub.machines(), memory: () => memory.now?.state() ?? [], home: o.home ?? null, t3here: () => !!o.home && fs.existsSync(path.join(os.homedir(), '.t3')), publicOrigin: o.publicOrigin || null, port: () => (app.address() as { port: number }).port });
   const app: Server = createApp({
-    setup, use, parts: p, connections: p.connections, secrets: p.secrets, push, looked, memory, agents, silent: (c) => mustNotKnow(p.db, c), docs: path.join(root, 'docs'), home: o.home ?? null, claude: o.claude ?? null, codex: o.codex ?? null, bus, updates, webDir: path.join(root, 'web'), version, demo: !!o.demo, publicOrigin: o.publicOrigin || null,
-    mcp: createMcpHandler({ ...door, scopes: ['memory', 'work'], kind: 'agent', serverName: 'TensorSquare', silent: (c) => mustNotKnow(p.db, c), greet: (c, shown) => level(c, 'memory') === 'none' ? null : p.bank.readable(c.project ?? 'general').length || c.projects === 'all' ? p.bank.brief(c.project ?? 'general', shown ? c : { ...c, task: null }, FIRST_WORDS) : '' }), transcriber: process.env.TS_TRANSCRIBE || null, connector: path.join(root, 'connector', 'tensorbank.mjs'), botPort: o.botPort, door: () => state, doors: () => doors(),
+    setup, mention, use, parts: p, connections: p.connections, secrets: p.secrets, push, looked, memory, agents, silent: (c) => mustNotKnow(p.db, c), docs: path.join(root, 'docs'), home: o.home ?? null, claude: o.claude ?? null, codex: o.codex ?? null, bus, updates, webDir: path.join(root, 'web'), version, demo: !!o.demo, publicOrigin: o.publicOrigin || null,
+    mcp: createMcpHandler({ ...door, scopes: ['memory', 'work'], kind: 'agent', serverName: 'TensorSquare', silent: (c) => mustNotKnow(p.db, c), news: (c, room) => (level(c, 'doors') === 'none' || agents.now?.closed(c) !== null ? null : mention.next(room)), greet: (c, shown) => level(c, 'memory') === 'none' ? null : p.bank.readable(c.project ?? 'general').length || c.projects === 'all' ? p.bank.brief(c.project ?? 'general', shown ? c : { ...c, task: null }, FIRST_WORDS) : '' }), transcriber: process.env.TS_TRANSCRIBE || null, connector: path.join(root, 'connector', 'tensorbank.mjs'), botPort: o.botPort, door: () => state, doors: () => doors(),
   });
   // The bot door is its own server on its own port, so nothing but /mcp can ever be reached through it. Closed means not listening.
   const botMcp = createMcpHandler({ ...door, scopes: ['memory', 'reach'], kind: 'bot', serverName: 'TensorSquare for bots' });

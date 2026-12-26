@@ -64,6 +64,10 @@ Changing what agents may do. Keys and tokens. Signing in a browser. Saying "I ch
 
 Nothing an agent does here is kept as something you said. A guess it makes is its guess, a number it writes down carries its name, and a rule it settled for you says "owner, through" and the name of the agent. An idea it turned down or a source it passed on in the Loop is its opinion: it says so, it is not settled, and the next agent hears whose it was. A message it sends to another task begins with who it is from.
 
+## What they tell you by themselves
+
+One of your agents mentions a new version when there is one, in one sentence, once a day at most ([New versions](updates.md)). And when something here does not work, tell an agent “Report this problem with TensorSquare”: it writes the report, and you read and send it ([how](report.md)).
+
 ## From a terminal
 
 An agent with a shell on the machine of the Square can do the same without T3 Code:

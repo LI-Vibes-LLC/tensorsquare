@@ -86,6 +86,40 @@ test('A change goes on from what was just settled', async () => {
   await nap(20);
   assert.deepEqual([last('bank/settle').statement, last('bank/settle').replaces, last('bank/settle').standing], ['Pro is $33.', 'new1', 'new1']);
 });
+test('Whoever changes only the sentence sees its value go along, and what was typed into the box of the value stays', async () => {
+  const bank = await load('bank.js'), price = (o: object = {}) => ({ id: 'old1', project: 'general', kind: 'decision', subject: 'Price', statement: 'Pro is $29.', value: '$29', exception: null, due: null, status: 'current', replacing: true, ...o });
+  replies.asks = { asks: [], rev: 'r1' };
+  replies['bank/settle'] = (b: any) => ({ id: 'new1', ...b, level: 'settled', status: 'current' });
+  bank.settle(ctx(), price());
+  await nap();
+  for (const [t, v] of [['Pro is $4', '$4'], ['Pro is $49.', '$49'], ['Pro is free.', ''], ['Pro is $49 a month.', '$49']] as const) { type(box('se:c:old1:t'), t); assert.equal(box('se:c:old1:v').value, v, t); }
+  submit();
+  await nap(20);
+  assert.deepEqual([last('bank/settle').statement, last('bank/settle').value], ['Pro is $49 a month.', '$49']);
+  // Typed by the owner: it is not written over, and it is sent even when it is what stood there before.
+  bank.settle(ctx(), price({ id: 'old2' }));
+  await nap();
+  type(box('se:c:old2:t'), 'Pro is $49 from March.');
+  type(box('se:c:old2:v'), '$29');
+  type(box('se:c:old2:t'), 'Pro is $59 from March.');
+  submit();
+  await nap(20);
+  assert.deepEqual([last('bank/settle').statement, last('bank/settle').value], ['Pro is $59 from March.', '$29']);
+  // Nothing changed but the reason: the value is left out, so it stays.
+  bank.settle(ctx(), price({ id: 'old3' }));
+  await nap();
+  type(box('se:c:old3:w'), 'Nobody bought the cheaper plan');
+  submit();
+  await nap(20);
+  assert.equal(last('bank/settle').value, undefined);
+  // A suggestion without a value of its own does not bring the one of what it replaces.
+  bank.settle(ctx(), price({ id: 'sug1', status: 'suggested', replacing: undefined, statement: 'Pro is $39.', value: null, standing: { id: 'old3', statement: 'Pro is $29.', value: '$29', exception: null, due: null } }));
+  await nap();
+  assert.equal(box('se:s:sug1:v').value, '$39');
+  submit();
+  await nap(20);
+  assert.equal(last('bank/settle').value, '$39');
+});
 test('A sentence from the search box does not mix with a draft that was never sent', async () => {
   const bank = await load('bank.js');
   ui.setTyped('se:new:t', 'Orders need a deposit'), ui.setTyped('se:new:e', 'Not for schools'), ui.setTyped('se:new:p', 'general');
@@ -211,13 +245,120 @@ test('Whatever is typed after a press stays whole, and what is a change of somet
   assert.equal(each.forget(), false);
   assert.deepEqual([ui.typed('a', null), ui.typed('b')], [null, '4']);
 });
+test('A report is read whole before it can go to GitHub, what is typed meanwhile stays, and nothing of it outlives its window', async () => {
+  const { reportDialog } = await load('report.js'), draft = (b: any, id = 'own') => ({ id, at: 1, title: 'It stops', area: b.area ?? 'unsure', masked: 1, cut: false, said: 'What it printed', url: 'https://github.com/LI-Vibes-LLC/tensorsquare/issues/new?template=bug.yml', fields: { what: b.what, steps: b.steps, install: 'By hand', version: '1', area: 'Not sure', logs: 'TensorSquare 1\n\nWhat it printed' }, known: { newer: null, guide: [], issues: [{ n: 7, title: '<b>Same</b>', open: true, url: 'https://github.com/x' }], looked: true } });
+  const c = ctx({ make: { ...make, report: null, erased: 0 } }), part = (k: string) => layer.querySelectorAll('textarea').filter((e: any) => e.dataset.f === `report-${k}`).at(-1)!, out = () => button(/^Take it to GitHub/) as any;
+  replies.report = { draft: null, erased: 0 };
+  replies['report/make'] = (b: any) => draft(b);
+  await reportDialog(c);
+  type(part('what'), 'It stops.');
+  type(part('steps'), '1. Press.');
+  type(part('logs'), 'password hunter2hunter');
+  const go = hold('report/make');
+  submit();
+  await nap();
+  type(part('what'), 'It stops, and more');
+  go();
+  await nap(20);
+  assert.deepEqual([last('report/make').what, part('what').value], ['It stops.', 'It stops, and more']);
+  submit();
+  await nap(20);
+  assert.equal(last('report/make').what, 'It stops, and more');
+  assert.match(layer.textContent, /Nothing was sent\./);
+  assert.match(layer.textContent, /takes this text to GitHub/);
+  assert.match(layer.textContent, /It stops, and more[\s\S]*1\. Press\.[\s\S]*TensorSquare 1/);
+  assert.match(layer.textContent, /#7 <b>Same<\/b>/, 'a title from outside is text');
+  const went: string[] = [], shut: number[] = [];
+  g.open = () => ({ opener: 1, location: { replace: (x: string) => went.push(x) }, close: () => shut.push(1) });
+  tap(out());
+  await nap(20);
+  assert.deepEqual([went, shut], [['https://github.com/LI-Vibes-LLC/tensorsquare/issues/new?template=bug.yml'], []]);
+  // From now on nobody says that nothing was sent.
+  assert.match(layer.textContent, /GitHub has this text now/);
+  assert.doesNotMatch(layer.textContent, /Nothing was sent/);
+  // A click beside the window, or Escape, does not throw away what stands only there.
+  const d = layer.querySelectorAll('dialog').at(-1)!;
+  send(d, 'click');
+  assert.equal(send(d, 'cancel').defaultPrevented, true);
+  assert.equal(dialogs(), 1);
+  // Back to the form, closed, and opened again: it begins empty, and the browser kept none of it.
+  tap(button('Change it'));
+  assert.deepEqual([part('what').value, part('logs').value], ['It stops, and more', 'What it printed']);
+  tap(button('Close'));
+  await nap(20);
+  await reportDialog(c);
+  assert.deepEqual([part('what').value, part('steps').value, part('logs').value], ['', '', '']);
+  const e = layer.querySelectorAll('dialog').at(-1)!;
+  assert.equal(send(e, 'cancel').defaultPrevented, false, 'an empty one closes as every window does');
+  assert.deepEqual(ui.typedLike('report'), [], 'nothing of it is in what this browser keeps over a reload');
+});
+test('A report that was dropped, replaced or is older than something forgotten cannot go out of a window that is still open', async () => {
+  const { reportDialog } = await load('report.js'), draft = (id: string) => ({ id, at: 1, title: 'T', area: 'unsure', masked: 0, cut: false, said: '', url: 'https://github.com/LI-Vibes-LLC/tensorsquare/issues/new?what=Forgotten', fields: { what: 'Forgotten', steps: '1.', install: '', version: '1', area: '', logs: '' }, known: { newer: null, guide: [], issues: [], looked: true } });
+  const out = () => button(/^Take it to GitHub/) as any;
+  const went: string[] = [], shut: number[] = [];
+  g.open = () => ({ opener: 1, location: { replace: (x: string) => went.push(x) }, close: () => shut.push(1) });
+  // The page may not have heard of it yet. So the Square is asked at the press.
+  for (const now of [{ draft: null, erased: 3 }, { draft: draft('b'), erased: 3 }, { draft: draft('a'), erased: 4 }]) {
+    replies.report = { draft: draft('a'), erased: 3 };
+    await reportDialog(ctx({ make: { ...make, report: { id: 'a', at: 1 }, erased: 3 } }));
+    assert.ok(out());
+    replies.report = now;
+    tap(out());
+    await nap(20);
+    assert.equal(dialogs(), 0, JSON.stringify(now));
+  }
+  assert.deepEqual([went, shut.length], [[], 3]);
+  replies.report = { draft: draft('a'), erased: 3 };
+  // Taken to GitHub: it does not wait here any more, so another task can write one.
+  calls.length = 0;
+  await reportDialog(ctx({ make: { ...make, report: { id: 'a', at: 1 }, erased: 3 } }));
+  tap(out());
+  await nap(20);
+  assert.deepEqual([went.length, last('report/drop')], [1, { id: 'a' }]);
+  tap(button('Close'));
+  await nap();
+  assert.equal(dialogs(), 0);
+  // Dropped in this window: only the very one that was read.
+  const c = ctx({ make: { ...make, report: { id: 'a', at: 1 }, erased: 3 } });
+  await reportDialog(c);
+  tap(button('Drop it'));
+  await nap(20);
+  assert.deepEqual([last('report/drop'), dialogs()], [{ id: 'a' }, 0]);
+});
+test('A value the owner typed or emptied is never guessed over, and what the box shows is what is settled', async () => {
+  const bank = await load('bank.js'), price = (o: object = {}) => ({ id: 'v1', project: 'general', kind: 'decision', subject: 'Price', statement: 'Pro is $29.', value: '$29', exception: null, due: null, status: 'current', replacing: true, ...o });
+  replies.asks = { asks: [], rev: 'r1' };
+  replies['bank/settle'] = (b: any) => ({ id: 'n1', ...b, level: 'settled', status: 'current' });
+  bank.settle(ctx(), price());
+  await nap();
+  type(box('se:c:v1:v'), '');
+  for (const s of ['Pro is $4', 'Pro is ', 'Pro is $49.']) type(box('se:c:v1:t'), s);
+  assert.equal(box('se:c:v1:v').value, '', 'emptied, and it stays empty');
+  submit();
+  await nap(20);
+  assert.equal(last('bank/settle').value, '');
+  bank.settle(ctx(), price({ id: 'v2' }));
+  await nap();
+  type(box('se:c:v2:v'), '$59');
+  for (const s of ['Pro is $5', 'Pro is $59', 'Pro is $69.']) type(box('se:c:v2:t'), s);
+  submit();
+  await nap(20);
+  assert.equal(last('bank/settle').value, '$59');
+  // A suggestion with a value of its own, in the same words as what stands: the owner wants the one that stands.
+  bank.settle(ctx(), price({ id: 's9', status: 'suggested', replacing: undefined, value: '$49', standing: { id: 'v1', statement: 'Pro is $29.', value: '$29', exception: null, due: null } }));
+  await nap();
+  type(box('se:s:s9:v'), '$29');
+  submit();
+  await nap(20);
+  assert.equal(last('bank/settle').value, '$29');
+});
 test('Nothing in any screen reads a box again after it waited', () => {
   // These read what was typed since on purpose. What a recording said is put behind it, and what a page or a decision has no place for any more goes along to where it has.
   const may = ['five.js typed(k, \'\')', 'bank.js typed(\'pr:text\', \'\')', 'bank.js typed(K(k)', 'site.js typed(k(x)'], bad: string[] = [];
   for (const f of fs.readdirSync(web).filter((x) => x.endsWith('.js') && x !== 'ui.js')) {
     const s = fs.readFileSync(path.join(web, f), 'utf8');
     for (const m of s.matchAll(/async (?:function (\w+))?\([^)]*\)(?: =>)? \{/g)) {
-      if (['studio', 'episode', 'openTask', 'typePlan'].includes(m[1]!)) continue; // they open a window, and each press in it is looked at by itself
+      if (['studio', 'episode', 'openTask', 'typePlan', 'reportDialog'].includes(m[1]!)) continue; // they open a window, and each press in it is looked at by itself
       let n = 1, i = m.index + m[0].length;
       const from = i;
       for (; n && i < s.length; i++) n += s[i] === '{' ? 1 : s[i] === '}' ? -1 : 0;

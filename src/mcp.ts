@@ -55,6 +55,8 @@ export interface McpOptions {
   origins?: string[];
   /** What the caller is told at once, before any tool is used: agents read the first words of a server when a session starts, and not every one of them ever calls a tool. Null: the owner closed the memory to it, so there is nothing to say about it. */
   greet?: (c: Caller, shown: boolean) => string | null;
+  /** Something for the owner that this agent should pass on, in at most so many letters, or null. `said` is called when it goes out, and nobody else gets it then. */
+  news?: (c: Caller, room: number) => { text: string; said: () => void } | null;
   /** A task that must know nothing: a stranger's visit, a model in a test. It is told nothing, and there is no tool for it. */
   silent?: (c: Caller) => boolean;
   /** Somebody really does something here (src/use.ts). */
@@ -68,6 +70,9 @@ function send(res: ServerResponse, status: number, body?: unknown, headers: Reco
   res.writeHead(status, { ...(text ? { 'content-type': 'application/json; charset=utf-8' } : {}), 'cache-control': 'no-store', ...headers });
   res.end(text);
 }
+/** As much of the first words as Claude Code shows, and what the connector puts behind them about the project. */
+const SHOWN = 4096, BEHIND = 260;
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v), codex = (client: unknown) => /codex/i.test(String(client ?? ''));
 const plain = (res: ServerResponse, status: number, error: string, headers?: Record<string, string>) => send(res, status, { error }, headers);
 const rpcError = (id: unknown, code: number, message: string) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
@@ -143,7 +148,7 @@ export function createMcpHandler(o: McpOptions): (req: IncomingMessage, res: Ser
       if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0') return send(res, 400, rpcError(msg?.id, -32600, 'That is not a JSON-RPC 2.0 message.'));
       // Notifications and responses need no answer.
       if (typeof msg.method !== 'string' || msg.id === undefined || msg.id === null) return send(res, 202);
-      return send(res, 200, await answer(msg, caller));
+      return send(res, 200, await answer(msg, caller, one(req.headers['x-tensorbank-connector']), one(req.headers['x-tensorbank-hears'])));
     } catch (e) {
       if (e instanceof UserError) return plain(res, e.status, e.message);
       // Never log request text: it may hold memory or secrets.
@@ -156,7 +161,7 @@ export function createMcpHandler(o: McpOptions): (req: IncomingMessage, res: Ser
   function hello(c: Caller, client: unknown): string {
     if (o.silent?.(c)) return '';
     try {
-      const more = o.greet?.(c, !/codex/i.test(String(client ?? ''))); // Codex keeps them from its model, so nobody may say that this task heard them
+      const more = o.greet?.(c, !codex(client)); // Codex keeps them from its model, so nobody may say that this task heard them
       if (more === null) return '';
       const has = (name: string) => visible(c).some((t) => t.name === name && (t.when?.(c) ?? true));
       if (more) return firstWords(more, has('square_do'), has('memory_save'));
@@ -164,18 +169,29 @@ export function createMcpHandler(o: McpOptions): (req: IncomingMessage, res: Ser
     return HINT;
   }
 
-  async function answer(msg: { id: unknown; method: string; params?: any }, caller: Caller) {
+  /** News for the owner, beside the first words and never in the place of one of them. The connector takes it by itself (`apart`), because it keeps the first words for a time without a connection, and news is said once. One that does not know that yet, or asks for a helper, gets none.
+   * Codex keeps the first words of a server from its model, also behind the connector. There the hook at the start of a session asks, which names no client. */
+  function news(c: Caller, client: unknown, first: string, via: string | undefined, hears: string | undefined): { text: string; apart: boolean } | null {
+    if (!o.news || !first || codex(client) || (via && hears !== 'news')) return null;
+    try {
+      const got = o.news(c, SHOWN - first.length - 2 - (via ? BEHIND : 0));
+      got?.said();
+      return got && { text: got.text, apart: !!via };
+    } catch { return null; } // nobody's start waits for this
+  }
+
+  async function answer(msg: { id: unknown; method: string; params?: any }, caller: Caller, via?: string, hears?: string) {
     const ok = (result: unknown) => ({ jsonrpc: '2.0', id: msg.id, result });
     switch (msg.method) {
       case 'initialize': {
-        const asked = msg.params?.protocolVersion;
+        const asked = msg.params?.protocolVersion, client = msg.params?.clientInfo?.name, first = hello(caller, client), told = news(caller, client, first, via, hears);
         return ok({
           protocolVersion: SUPPORTED.includes(asked) ? asked : PROTOCOL,
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: o.serverName, version: '0.2.0' },
-          instructions: hello(caller, msg.params?.clientInfo?.name),
+          instructions: told && !told.apart ? `${first}\n\n${told.text}` : first,
           // For the connector, which takes it out again: it keeps these first words for a time without a connection, under the project they were for. When something was forgotten here since, it throws its old ones away.
-          ...(o.greet ? { _meta: { forgot: o.db.get('SELECT COUNT(*) n FROM bank_erased')!.n, project: caller.project ?? 'general' } } : {}),
+          ...(o.greet ? { _meta: { forgot: o.db.get('SELECT COUNT(*) n FROM bank_erased')!.n, project: caller.project ?? 'general', ...(told?.apart ? { news: told.text } : {}) } } : {}),
         });
       }
       case 'ping':

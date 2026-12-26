@@ -271,8 +271,8 @@ function post(url, { method, headers, body, signal }) {
   });
 }
 
-/** `hook`: asked by a hook of the agent's program, which does not always say which task it is. */
-export function createConnector({ env: given = process.env, folder = process.cwd(), write = (s) => process.stdout.write(s), log = (s) => process.stderr.write(`${s}\n`), fetchImpl = post, waitMs = WAIT_MS, hook = false } = {}) {
+/** `hook`: asked by a hook of the agent's program, which does not always say which task it is. `news`: the agent talks to the owner, so it can pass something on. A helper does not. */
+export function createConnector({ env: given = process.env, folder = process.cwd(), write = (s) => process.stdout.write(s), log = (s) => process.stderr.write(`${s}\n`), fetchImpl = post, waitMs = WAIT_MS, hook = false, news = !hook } = {}) {
   const cfg = loadConfig(given);
   // The name T3 Code gives this computer, if the one line knew it: then a folder without a repository is one project for both.
   const env = cfg.machine && !given.TENSORBANK_MACHINE ? { ...given, TENSORBANK_MACHINE: cfg.machine } : given;
@@ -319,6 +319,7 @@ export function createConnector({ env: given = process.env, folder = process.cwd
       'content-type': 'application/json', accept: 'application/json, text/event-stream', authorization: `Bearer ${cfg.token}`,
       // A header carries plain ASCII only, and a key or a machine name can hold any letters, so every value is percent-encoded.
       'mcp-protocol-version': PROTOCOL, 'x-tensorbank-encoding': 'uri', 'x-tensorbank-connector': SELF, 'x-tensorbank-project': encodeURIComponent(project.key),
+      ...(news ? { 'x-tensorbank-hears': 'news' } : {}),
       ...(thread ? { 'x-t3-thread-id': encodeURIComponent(thread), 'x-tensorbank-machine': encodeURIComponent(machineName(env)) } : {}),
     };
     let res;
@@ -351,13 +352,14 @@ export function createConnector({ env: given = process.env, folder = process.cwd
     if (res.ok && body && typeof body === 'object' && body.jsonrpc === '2.0') {
       if (msg.method === 'initialize' && body.result) {
         // The Square says which project it was, since the task that asks can belong to another one than the folder. An older Square does not say it, and then nothing is kept.
-        const said = body.result.instructions, { forgot = null, project: at } = body.result._meta ?? {};
+        const said = body.result.instructions, { forgot = null, project: at, news: more } = body.result._meta ?? {};
         delete body.result._meta;
         // Told nothing on purpose (a stranger's visit, a model in a test): then not even that there is a memory here.
         blind = said === '';
         if (blind) last.silent(thread, at, forgot);
         else if (said && at) last.told(thread, at, said, forgot);
-        body.result.instructions = blind ? '' : `${said ?? ''} ${note(at)}`.trim();
+        // What the owner should hear today comes after what is kept, and is not kept.
+        body.result.instructions = blind ? '' : `${`${said ?? ''} ${note(at)}`.trim()}${typeof more === 'string' && more ? `\n\n${more}` : ''}`;
       }
       return send(body);
     }
@@ -381,10 +383,10 @@ async function helper() {
   if (/^(?:Explore|explorer|Plan|web-fetch|statusline-setup)$/.test(input?.agent_type ?? '')) return;
   // Behind --helper: the connector file and the machine's name, as T3 Code would hand them over.
   const [, file, machine] = process.argv.slice(2), env = { ...process.env, ...(file ? { TENSORBANK_CONFIG: file } : {}), ...(machine ? { TENSORBANK_MACHINE: machine } : {}) };
-  const out = [], c = createConnector({ env, folder: typeof input?.cwd === 'string' ? input.cwd : process.cwd(), write: (s) => out.push(s), log: () => {}, waitMs: 4000, hook: true });
+  const out = [], c = createConnector({ env, folder: typeof input?.cwd === 'string' ? input.cwd : process.cwd(), write: (s) => out.push(s), log: () => {}, waitMs: 4000, hook: true, news: input?.hook_event_name === 'SessionStart' });
   await c.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: PROTOCOL } });
   const said = out.length ? JSON.parse(out[0]).result?.instructions ?? '' : '';
-  if (/^- (?:Rule|Decision|Promise)/m.test(said)) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: input?.hook_event_name === 'SessionStart' ? 'SessionStart' : 'SubagentStart', additionalContext: said } }));
+  if (/^- (?:Rule|Decision|Promise)|^For the owner, from TensorSquare:/m.test(said)) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: input?.hook_event_name === 'SessionStart' ? 'SessionStart' : 'SubagentStart', additionalContext: said } }));
 }
 
 // ---------- what is put into the settings of other programs ----------

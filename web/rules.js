@@ -49,7 +49,45 @@ const cap = (l) => { const t = l.join(' ').replace(/[,.;:!?]+$/, ''); return (t.
 export function valueOf(sentence) {
   const s = String(sentence);
   if ((s.match(/\d[\d,.]*/g) ?? []).length !== 1) return '';
-  return (/[$£€]\s?\d[\d,.]*[km]?\b|\b\d[\d,.]*\s?(?:%|(?!and\b|or\b|to\b|in\b|on\b|at\b|is\b|are\b)[a-z]+)/i.exec(s)?.[0] ?? '').replace(/[.,]$/, '');
+  return (/(?:(?<=^|[\s(])[-\u2212])?(?:[$£€]\s?\d[\d,.]*[km]?\b|\b\d[\d,.]*\s?(?:%|(?!and\b|or\b|to\b|in\b|on\b|at\b|is\b|are\b)[a-z]+))/i.exec(s)?.[0] ?? '').replace(/[.,]$/, '');
+}
+const PERIODS = { ms: 'millisecond', millisecond: 'millisecond', s: 'second', second: 'second', sec: 'second', minute: 'minute', min: 'minute', hour: 'hour', hr: 'hour', h: 'hour', day: 'day', daily: 'day', week: 'week', wk: 'week', weekly: 'week', month: 'month', mo: 'month', mth: 'month', monthly: 'month', quarter: 'quarter', quarterly: 'quarter', year: 'year', yr: 'year', yearly: 'year', annually: 'year', annum: 'year' };
+/** What can be put in the place of one another: a time for a time, a size for a size, a length for a length. */
+const KIN = [[...new Set(Object.values(PERIODS))], ['kb', 'mb', 'gb', 'tb'], ['mm', 'cm', 'm', 'km']];
+const MONEY = { usd: '$', dollar: '$', eur: '€', euro: '€', gbp: '£', pound: '£', jpy: '¥', yen: '¥', inr: '₹', rupee: '₹', cad: 'cad', aud: 'aud', chf: 'chf', sek: 'sek', nok: 'nok', dkk: 'dkk' };
+/** What stands before a value that holds no more: "not $29", "never npm", "instead of Postgres", "no longer costs $29", "stopped using main", "moved from Postgres to". Only within its own part of the sentence. */
+const OLD = /(?:\b(?:not|never|without|avoid|over|than|instead of|was|were|used to be|down from|up from|previously|formerly|replac(?:es|ed|ing))\s+(?:(?:the|an?|our|to|from|on|in|at|use|using)\s+){0,2}|\b(?:no longer|no more|not any ?more|do(?:es)? not|did not|don['’]t|doesn['’]t|cannot|can['’]t|stop(?:ped|s)?|quit)\s+(?:[\p{L}’'-]+\s+){0,4}|\b(?:move|moved|moving|switch|switched|switching|migrate|migrated|migrating|change|changed|changing|go|goes|went|gone)\s+(?:[\p{L}’'-]+\s+){0,3}from\s+(?:(?:the|an?|our)\s+)?)$/iu, one = (w) => (w ?? '').toLowerCase().replace(/(?<=..)s$/, ''), lone = (w) => /^(?:and|or|to|in|on|at|is|are|for|from|of|with|by|then|but|as|plu|minu)$/.test(w);
+/** Every amount in a sentence: with its sign, its currency or what it counts, and for how long it buys. A number inside a name (us-east-1) is none. `old`: named as what it was, as in "was $29" or "not $29". */
+const amounts = (s) => [...String(s).matchAll(/((?<![\p{L}\p{N}%)])[-\u2212])?(?:([$£€¥₹])([-\u2212])?|\b(USD|EUR|GBP|JPY|INR|CAD|AUD|CHF|SEK|NOK|DKK)\s)?\s?(?<!\p{L}[-\u2212._/]?)(\d(?:[\d,.]*\d)?)([km]\b)?(?:\s?(%|(?!(?:an?|per|each|every)\b)\p{L}+))?((?:\s?\/\s?|\s+(?:per|an?|each|every)\s+)(\p{L}+))?/giu)].map((m) => {
+  const [all, minus, sign, minus2, code, num, km, word, buys, every] = m, w = one(word), money = sign ?? MONEY[one(code)] ?? MONEY[w] ?? null, period = PERIODS[one(every)] ?? (money && !MONEY[w] ? PERIODS[w] : undefined) ?? null, unit = money ? '' : w === '%' ? '%' : lone(w) ? '' : PERIODS[w] ?? w;
+  const n = `${minus || minus2 ? '-' : ''}${num.replace(/,(?=\d{3})/g, '').replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')}${(km ?? '').toLowerCase()}`, at = m.index + all.length - all.trimStart().length, last = all.lastIndexOf(num) + num.length;
+  // As it is written: "$49", "49 USD", "-15%", "14 days". What stands behind money and says how long it buys comes with it only when the value had that too.
+  const counted = !sign && !code && word && !lone(w) ? `${/^\s/.test(all.slice(last)) ? ' ' : ''}${word}` : '', text = `${minus ?? ''}${sign ?? (code ? `${code} ` : '')}${minus2 ?? ''}${num}${km ?? ''}${counted}`, long = !period ? '' : PERIODS[one(every)] ? buys.trimEnd() : ` ${word}`;
+  return { n, money, unit, per: period, text, whole: `${text}${long}`, old: OLD.test(String(s).slice(0, at)) };
+});
+/** Does this amount say what that value says? A bare number says it when the value is one. For money it has to be money. */
+const agrees = (v, a) => v.n === a.n && (!v.money || v.money === a.money) && (!v.unit || v.unit === a.unit) && !(v.per && a.per && v.per !== a.per);
+const kin = (a, b) => (a.money || b.money ? !!a.money && !!b.money : a.unit === b.unit || KIN.some((l) => l.includes(a.unit) && l.includes(b.unit)));
+/**
+ * The value that goes with a sentence that is written anew. It stays while the sentence still says it, and also when it never stood in the
+ * sentence: then it is something of its own. When only the old sentence said it, it goes with that one, and the one amount of its kind in the
+ * new sentence takes its place. When two could be meant, or only something of another kind stands there, none does. The form and the memory both ask here.
+ */
+export function valueAfter(was, sentence) {
+  const v = String(was?.value ?? '').trim(), before = String(was?.statement ?? ''), now = String(sentence);
+  if (!v || before === now) return v;
+  // A name, a path, a version: it is said when it stands there, letter by letter, and not as a part of a longer one. The sign of a number belongs to it.
+  const literal = (s) => [...s.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?<![\\p{L}\\p{N}][-_/.])(?<![-\\u2212][$£€¥₹]?)${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}]|[.,:]\\d|[-_/][\\p{L}\\p{N}])`, 'giu'))].some((m) => !OLD.test(s.slice(0, m.index)));
+  const [mine, more] = amounts(v), flat = (x) => x.replace(/\s+/g, '');
+  if (!mine || more || ![mine.text, mine.whole].some((x) => flat(x) === flat(v))) return !literal(before) || literal(now) ? v : '';
+  const there = amounts(before), here = amounts(now).filter((a) => !a.old), had = there.find((a) => agrees(mine, a));
+  if (!had) return literal(before) && !literal(now) ? '' : v;
+  // A bare number is of the kind that the old sentence gave it.
+  const is = { ...mine, money: mine.money ?? had.money, unit: mine.unit || had.unit }, like = here.filter((a) => kin(is, a)), as = (a) => (mine.per ? a.whole : a.text);
+  // How long it buys was said, and is not said any more: then the value does not say it either.
+  const says = here.find((a) => agrees(is, a) && !(mine.per && had.per && !a.per));
+  if (says) return like.some((a) => a !== says && !agrees(is, a) && !there.some((b) => agrees(b, a) && agrees(a, b))) ? '' : v;
+  return like.length === 1 ? as(like[0]) : '';
 }
 /** An order to whoever works here is a rule. What is so is a decision. */
 export const kindOf = (sentence) => (/^\s*(?:never|always|do not|don't|no\b|only|use|keep|ask|run|write|add|avoid|make sure|prefer|follow|every|each|all|nobody|commit|before|after|when(?:ever)?)\b|\b(?:must|never|always|should)\b/i.test(String(sentence)) ? 'rule' : 'decision');

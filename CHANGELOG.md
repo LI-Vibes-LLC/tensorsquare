@@ -2,6 +2,15 @@
 
 Each version lists what is new for the person who uses it. The app shows these lines before you update.
 
+## 0.2.0-alpha.8 (26 December 2026)
+
+- One plan, one "go". Your agent looks at the machine first and shows you everything in one plan, with every line that needs sudo, before it changes anything. After your "go" it does not ask about these things again. "tensorsquare setup plan" shows what is left on a machine that has it already.
+- An agent of yours mentions a new version, in one sentence, once a day at most. Say that you do not want it, and nobody mentions that version again. Settings has the same switch.
+- Tell an agent "Report this problem with TensorSquare". It looks whether the problem is known, writes the report, and what is private is taken out. You read all of it, and only you can send it.
+- Ubuntu 26.04 LTS is tested before each release now, beside 24.04, also with the settings that T3OS writes. A list of known problems comes with every version.
+- Repaired: the main buttons keep their colour under the pointer, in every look.
+- Repaired: when you change only the sentence of a decision, its value goes along. "Pro costs $29" changed to "$49" no longer keeps $29 as the value, so Learn finds the tasks that were told the old price. What you type into the box of the value stays as you typed it.
+
 ## 0.2.0-alpha.7 (23 December 2026)
 
 - Ask your agent. "How do I do that in TensorSquare?" gets an answer, and it can do it for you: nearly everything you can press, your agents can do. Settings says what they may, part by part. To begin with that is everything.

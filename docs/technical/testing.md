@@ -19,14 +19,15 @@ These names are under `test/`. Start with the closest case, then check the bound
 | `square-*.test.ts` | Application services, drafts, source checks, the Loop, the website and model comparisons. |
 | `screens-*.test.ts`, `web.test.ts` | Browser behavior, including setup, waiting tasks, access and changing screens. |
 | `backup*.test.ts`, `bringover.test.ts`, `leaving.test.ts` | Recovery, local control, older data and disconnecting integrations. |
-| `first-install.test.ts`, `install-places.test.ts`, `shell.test.ts`, `setup.test.ts` | Installer paths, command behavior and setup state. |
+| `first-install.test.ts`, `install-places.test.ts`, `shell.test.ts`, `setup.test.ts`, `setup-plan.test.ts` | Installer paths, command behavior, setup state and the one plan. |
+| `news.test.ts`, `report.test.ts` | Who hears of a new version, and what a problem report holds. |
 | `keys.test.ts`, `updates.test.ts`, `versions.test.ts`, `ways.test.ts`, `recover.test.ts` | Release trust, switching versions, migration rehearsal and interrupted changes. |
 | `site-kit.test.ts` | Website data and mailbox agreement. |
 | `guides.test.ts`, `setup-pages.test.ts`, `plain-words.test.ts`, `reference.test.ts` | Links, command examples, setup text, wording and generated tables. |
 
 ## Check outside the Node suite
 
-`test/install-container.sh` uses throwaway Ubuntu 24.04 containers under rootless Podman. One exercises installation without a service manager. The other uses a stand-in for `systemctl` that runs unit commands, with `systemd-analyze` checking unit files. This does not exercise a running systemd manager. `test/install-systemd.sh` covers that separate case. Use a disposable Linux environment because these scripts exercise installation and removal.
+`test/install-container.sh` uses throwaway Ubuntu 24.04 containers under rootless Podman, or 26.04 with `UBUNTU=26.04`. One exercises installation without a service manager. The other uses a stand-in for `systemctl` that runs unit commands, with `systemd-analyze` checking unit files. This does not exercise a running systemd manager. `test/install-systemd.sh` covers that separate case. Use a disposable Linux environment because these scripts exercise installation and removal.
 
 `test/real-programs.sh` installs T3 Code, Claude Code and Codex in a disposable Linux environment. A local service records requests that would otherwise go to models and returns test responses. Inspect those requests to see which instructions and tools actually reached a client. This test needs package downloads. It does not prove what a live model will do. `test/real-programs-other-user.sh` covers a separate user setup.
 
